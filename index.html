@@ -128,7 +128,7 @@
     © 2026 Djassa24 (djassa24.com) — Tous droits réservés.
   </footer>
 
-  <!-- Script de redirection WhatsApp (remplace 2250000000000 par ton vrai numéro) -->
+  <!-- Script de redirection WhatsApp (remplace 2250506213818 par ton vrai numéro) -->
   <script>
     document.getElementById('signupForm').addEventListener('submit', function(e) {
       e.preventDefault();
@@ -136,7 +136,7 @@
       const phone = document.getElementById('whatsappNumber').value.trim();
       const cat = document.getElementById('category').value.trim();
 
-      const adminWhatsApp = "2250000000000"; // <-- Remplace par ton numéro WhatsApp sans le +
+      const adminWhatsApp = "2250506213818"; // <-- Remplace par ton numéro WhatsApp sans le +
       const message = `Bonjour Djassa24 ! Je souhaite activer mes 7 jours d'essai gratuit.\n\n• Boutique : ${shop}\n• Mon WhatsApp : ${phone}\n• Produits : ${cat}`;
       const url = `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank');
