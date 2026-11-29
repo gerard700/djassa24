@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boutique — Djassa24</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --wa: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    .brand-tag { font-size: 0.78rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    h1 { margin: 4px 0 0; font-size: 1.6rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    input, select {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.95rem;
+    }
+    input { flex: 1; min-width: 200px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 185px; object-fit: cover; background: var(--card-2); }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .marque { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .title { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
+    .desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
+    .price { font-size: 1.1rem; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+    button {
+      background: var(--accent); color: #fff; border: 0; padding: 10px 14px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    }
+    button:hover { background: var(--accent-hover); }
+    .wa-btn { background: var(--wa); color: #052e16; }
+    .wa-btn:hover { background: #16a34a; color: #fff; }
+
+    /* Panier flottant */
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0b1220; border-top: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 30;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 480px; width: 100%; padding: 20px; max-height: 85vh; overflow-y: auto; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+
+    /* Assistant IA */
+    .ai-fab {
+      position: fixed; right: 16px; bottom: 72px; z-index: 40;
+      background: #2563eb; color: #fff; border-radius: 999px; padding: 12px 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .chat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; height: 260px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .bubble { padding: 8px 12px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; }
+    .bubble.ai { background: #1e293b; align-self: flex-start; border: 1px solid var(--border); }
+    .bubble.user { background: var(--accent); color: #fff; align-self: flex-end; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-tag">Boutique officielle • Djassa24</div>
+        <h1 id="store-name">Chargement...</h1>
+      </div>
+      <a href="/dashboard" style="color:var(--muted); font-size:0.88rem; text-decoration:none;">Ouvrir sa boutique →</a>
+    </header>
+
+    <div class="toolbar">
+      <input type="text" id="search-input" placeholder="Rechercher un produit, une marque..." />
+      <select id="brand-filter">
+        <option value="">Toutes les marques</option>
+      </select>
+    </div>
+
+    <div id="catalog" class="grid"></div>
+  </div>
+
+  <!-- Bouton Assistant IA -->
+  <button type="button" class="ai-fab" id="open-ai-btn">Assistant IA</button>
+
+  <!-- Barre Panier -->
+  <div class="cart-bar">
+    <div>
+      <strong id="cart-summary">Panier : 0 article (0 FCFA)</strong>
+    </div>
+    <button type="button" class="wa-btn" id="open-cart-btn">Commander sur WhatsApp</button>
+  </div>
+
+  <!-- Modal Panier -->
+  <div class="modal-backdrop" id="cart-modal">
+    <div class="modal">
+      <h3>Votre panier</h3>
+      <div id="cart-items"></div>
+      <div style="margin-top:14px;">
+        <label style="display:block; font-size:0.85rem; color:var(--muted); margin-bottom:4px;">Votre nom & quartier / ville de livraison</label>
+        <input type="text" id="client-info" style="width:100%; margin-bottom:10px;" placeholder="Ex : Kouassi — Bouaké / Yopougon" />
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:12px; gap:10px;">
+        <button type="button" style="background:#334155;" id="close-cart-btn">Fermer</button>
+        <button type="button" class="wa-btn" id="send-wa-btn">Envoyer sur WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Assistant IA -->
+  <div class="modal-backdrop" id="ai-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Assistant IA de la boutique</h3>
+        <button type="button" style="background:#334155; padding:6px 10px;" id="close-ai-btn">✕</button>
+      </div>
+      <div class="chat-box" id="chat-box">
+        <div class="bubble ai">Bonjour ! Je peux vous aider à trouver un produit, vérifier les prix ou passer commande sur WhatsApp. Que cherchez-vous ?</div>
+      </div>
+      <form id="ai-form" style="display:flex; gap:8px;">
+        <input type="text" id="ai-input" placeholder="Posez votre question..." required />
+        <button type="submit">Envoyer</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let vendeurData = null;
+    let allProducts = [];
+    let cart = [];
+
+    const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
+
+    function getSlugFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("v")) return params.get("v").toLowerCase().trim();
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      return parts[0] ? parts[0].toLowerCase().trim() : "";
+    }
+
+    async function initStore() {
+      const slug = getSlugFromUrl();
+      const catalogEl = document.getElementById("catalog");
+
+      if (!slug) {
+        document.getElementById("store-name").textContent = "Boutique introuvable";
+        catalogEl.innerHTML = "<p>Indiquez un lien de boutique valide, par exemple <code>djassa24.com/nom-boutique</code>.</p>";
+        return;
+      }
+
+      const { data: vendeur, error } = await db
+        .from("vendeurs")
+        .select("*")
+        .eq("slug", slug)
+        .single();
+
+      if (error || !vendeur) {
+        document.getElementById("store-name").textContent = "Boutique introuvable";
+        catalogEl.innerHTML = "<p>Aucune boutique active trouvée pour ce lien.</p>";
+        return;
+      }
+
+      vendeurData = vendeur;
+      document.title = `${vendeur.nom_boutique} — Djassa24`;
+      document.getElementById("store-name").textContent = vendeur.nom_boutique;
+
+      const { data: produits } = await db
+        .from("produits")
+        .select("*")
+        .eq("vendeur_id", vendeur.id)
+        .eq("disponible", true)
+        .order("created_at", { ascending: false });
+
+      allProducts = produits || [];
+      populateBrands(allProducts);
+      renderProducts(allProducts);
+    }
+
+    function populateBrands(products) {
+      const select = document.getElementById("brand-filter");
+      const brands = [...new Set(products.map(p => p.marque).filter(Boolean))];
+      select.innerHTML = `<option value="">Toutes les marques</option>` +
+        brands.map(b => `<option value="${b}">${b}</option>`).join("");
+    }
+
+    function renderProducts(list) {
+      const catalogEl = document.getElementById("catalog");
+      if (!list.length) {
+        catalogEl.innerHTML = "<p style='color:var(--muted)'>Aucun produit trouvé.</p>";
+        return;
+      }
+      catalogEl.innerHTML = list.map(p => `
+        <div class="card">
+          <img src="${p.image_url || 'https://via.placeholder.com/400x300?text=Djassa24'}" alt="${p.nom}" />
+          <div class="card-body">
+            <div>
+              <div class="marque">${p.marque || 'Djassa24'}</div>
+              <div class="title">${p.nom}</div>
+              <div class="desc">${p.description || ''}</div>
+            </div>
+            <div>
+              <div class="price">${formatFCFA(p.prix)}</div>
+              <button type="button" style="width:100%;" onclick="addToCart('${p.id}')">Ajouter au panier</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("search-input").value.toLowerCase().trim();
+      const brand = document.getElementById("brand-filter").value;
+      const filtered = allProducts.filter(p => {
+        const matchBrand = !brand || p.marque === brand;
+        const matchText = !q ||
+          (p.nom && p.nom.toLowerCase().includes(q)) ||
+          (p.marque && p.marque.toLowerCase().includes(q)) ||
+          (p.description && p.description.toLowerCase().includes(q));
+        return matchBrand && matchText;
+      });
+      renderProducts(filtered);
+    }
+
+    document.getElementById("search-input").addEventListener("input", applyFilters);
+    document.getElementById("brand-filter").addEventListener("change", applyFilters);
+
+    // Panier
+    window.addToCart = (id) => {
+      const prod = allProducts.find(p => p.id === id);
+      if (!prod) return;
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...prod, qty: 1 });
+      updateCartUI();
+    };
+
+    window.changeQty = (id, delta) => {
+      const idx = cart.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+      renderCartModal();
+    };
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+      const totalPrice = cart.reduce((acc, i) => acc + i.prix * i.qty, 0);
+      document.getElementById("cart-summary").textContent = `Panier : ${totalQty} article(s) (${formatFCFA(totalPrice)})`;
+    }
+
+    function renderCartModal() {
+      const box = document.getElementById("cart-items");
+      if (!cart.length) {
+        box.innerHTML = "<p style='color:var(--muted)'>Votre panier est vide.</p>";
+        return;
+      }
+      box.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.nom}</strong><br/>
+            <span style="font-size:0.85rem; color:var(--accent);">${formatFCFA(item.prix)} × ${item.qty}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" style="padding:4px 10px;" onclick="changeQty('${item.id}', -1)">-</button>
+            <button type="button" style="padding:4px 10px;" onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("open-cart-btn").addEventListener("click", () => {
+      renderCartModal();
+      document.getElementById("cart-modal").classList.add("open");
+    });
+    document.getElementById("close-cart-btn").addEventListener("click", () => {
+      document.getElementById("cart-modal").classList.remove("open");
+    });
+
+    document.getElementById("send-wa-btn").addEventListener("click", () => {
+      if (!cart.length) {
+        alert("Ajoutez au moins un produit avant de commander.");
+        return;
+      }
+      if (!vendeurData?.whatsapp) {
+        alert("Numéro WhatsApp du vendeur indisponible.");
+        return;
+      }
+      const clientInfo = document.getElementById("client-info").value.trim();
+      const total = cart.reduce((acc, i) => acc + i.prix * i.qty, 0);
+      const lines = cart.map(i => `• ${i.qty}x ${i.nom}${i.marque ? ` (${i.marque})` : ""} — ${formatFCFA(i.prix * i.qty)}`);
+      const message = [
+        `Bonjour *${vendeurData.nom_boutique}*, je souhaite commander via *Djassa24* :`,
+        "",
+        ...lines,
+        "",
+        `*Total : ${formatFCFA(total)}*`,
+        clientInfo ? `Client / Livraison : ${clientInfo}` : ""
+      ].filter(Boolean).join("\n");
+
+      const url = `https://wa.me/${vendeurData.whatsapp}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank");
+    });
+
+    // Assistant IA local intelligent basé sur le catalogue de la boutique
+    document.getElementById("open-ai-btn").addEventListener("click", () => {
+      document.getElementById("ai-modal").classList.add("open");
+    });
+    document.getElementById("close-ai-btn").addEventListener("click", () => {
+      document.getElementById("ai-modal").classList.remove("open");
+    });
+
+    function replyAI(question) {
+      const q = question.toLowerCase();
+      if (!allProducts.length) {
+        return `Cette boutique n'a pas encore de produits publiés. Vous pouvez contacter directement ${vendeurData?.nom_boutique || "le vendeur"} sur WhatsApp.`;
+      }
+
+      const matches = allProducts.filter(p =>
+        (p.nom && q.includes(p.nom.toLowerCase())) ||
+        (p.marque && q.includes(p.marque.toLowerCase())) ||
+        p.nom.toLowerCase().split(" ").some(w => w.length > 3 && q.includes(w))
+      );
+
+      if (matches.length) {
+        const listText = matches.slice(0, 4).map(p =>
+          `• **${p.nom}**${p.marque ? ` (${p.marque})` : ""} : **${formatFCFA(p.prix)}**${p.description ? ` — ${p.description}` : ""}`
+        ).join("<br/>");
+        return `Voici ce que j'ai trouvé dans **${vendeurData.nom_boutique}** :<br/>${listText}<br/>Ajoutez au panier pour commander directement sur WhatsApp.`;
+      }
+
+      if (q.includes("prix") || q.includes("combien") || q.includes("catalogue") || q.includes("liste")) {
+        const preview = allProducts.slice(0, 5).map(p => `• ${p.nom} : ${formatFCFA(p.prix)}`).join("<br/>");
+        return `Voici quelques articles disponibles chez **${vendeurData.nom_boutique}** :<br/>${preview}<br/>Dites-moi un produit ou une marque pour plus de détails.`;
+      }
+
+      if (q.includes("livraison") || q.includes("paiement") || q.includes("commander") || q.includes("whatsapp")) {
+        return `Pour commander, ajoutez vos articles au panier puis cliquez sur **Commander sur WhatsApp**. Vous pourrez préciser votre quartier/ville de livraison et convenir du paiement avec **${vendeurData.nom_boutique}**.`;
+      }
+
+      return `Je n'ai pas trouvé de correspondance exacte pour "${question}". Essayez avec le nom d'un produit, une marque, ou demandez la liste des articles disponibles.`;
+    }
+
+    document.getElementById("ai-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("ai-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const box = document.getElementById("chat-box");
+
+      box.innerHTML += `<div class="bubble user">${text}</div>`;
+      const answer = replyAI(text);
+      box.innerHTML += `<div class="bubble ai">${answer}</div>`;
+      box.scrollTop = box.scrollHeight;
+      input.value = "";
+    });
+
+    initStore();
+  </script>
+</body>
+</html>
