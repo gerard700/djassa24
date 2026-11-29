@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/boutique", "destination": "/boutique.html" },
+    { "source": "/:slug((?!api|assets|images|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\..*).*)", "destination": "/boutique.html?v=:slug" }
+  ]
+}
