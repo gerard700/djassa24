@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Djassa24 — Créez votre boutique en ligne avec IA & WhatsApp</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
 
@@ -116,9 +117,10 @@
           <label class="block text-sm font-semibold mb-1">Ce que vous vendez</label>
           <input type="text" id="category" required placeholder="Ex: Claquettes, vêtements, produits digitaux..." class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:border-emerald-600" />
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-base transition">
+        <button type="submit" id="submitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-base transition">
           Activer mes 7 jours gratuits sur WhatsApp
         </button>
+        <p id="formFeedback" class="text-center text-xs text-slate-500 hidden"></p>
       </form>
     </div>
   </section>
@@ -128,18 +130,46 @@
     © 2026 Djassa24 (djassa24.com) — Tous droits réservés.
   </footer>
 
-  <!-- Script de redirection WhatsApp (remplace 2250506213818 par ton vrai numéro) -->
+  <!-- Connexion Supabase + Redirection WhatsApp -->
   <script>
-    document.getElementById('signupForm').addEventListener('submit', function(e) {
+    const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    document.getElementById('signupForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const feedback = document.getElementById('formFeedback');
       const shop = document.getElementById('shopName').value.trim();
       const phone = document.getElementById('whatsappNumber').value.trim();
       const cat = document.getElementById('category').value.trim();
 
-      const adminWhatsApp = "2250506213818"; // <-- Remplace par ton numéro WhatsApp sans le +
-      const message = `Bonjour Djassa24 ! Je souhaite activer mes 7 jours d'essai gratuit.\n\n• Boutique : ${shop}\n• Mon WhatsApp : ${phone}\n• Produits : ${cat}`;
-      const url = `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(message)}`;
-      window.open(url, '_blank');
+      btn.disabled = true;
+      btn.textContent = "Création de votre boutique en cours...";
+
+      try {
+        const { error } = await db
+          .from('stores')
+          .insert([{ name: shop, whatsapp: phone, products: cat }]);
+
+        if (error) {
+          console.error("Erreur Supabase :", error.message);
+          feedback.textContent = "Redirection WhatsApp en cours...";
+          feedback.classList.remove('hidden');
+        } else {
+          feedback.textContent = "Boutique enregistrée ! Ouverture de WhatsApp...";
+          feedback.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error("Erreur réseau :", err);
+      } finally {
+        const adminWhatsApp = "2250506213818";
+        const message = `Bonjour Djassa24 ! Je souhaite activer mes 7 jours d'essai gratuit.\n\n• Boutique : ${shop}\n• Mon WhatsApp : ${phone}\n• Produits : ${cat}`;
+        const url = `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(message)}`;
+        btn.disabled = false;
+        btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
+        window.open(url, '_blank');
+      }
     });
   </script>
 </body>
