@@ -153,24 +153,23 @@
           .insert([{ name: shop, whatsapp: phone, products: cat }]);
 
         if (error) {
-          console.error("Erreur Supabase :", error.message);
-          feedback.textContent = "Redirection WhatsApp en cours...";
-          feedback.classList.remove('hidden');
-        } else {
-          feedback.textContent = "Boutique enregistrée ! Ouverture de WhatsApp...";
-          feedback.classList.remove('hidden');
-        }
-      } catch (err) {
-        console.error("Erreur réseau :", err);
-      } finally {
-        const adminWhatsApp = "2250506213818";
-        const message = `Bonjour Djassa24 ! Je souhaite activer mes 7 jours d'essai gratuit.\n\n• Boutique : ${shop}\n• Mon WhatsApp : ${phone}\n• Produits : ${cat}`;
-        const url = `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(message)}`;
+        feedback.textContent = "Erreur Supabase : " + error.message;
+        feedback.classList.add('text-red-600');
         btn.disabled = false;
         btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
-        window.open(url, '_blank');
+        return;
       }
-    });
+
+      feedback.textContent = "Boutique enregistrée ! Redirection vers WhatsApp...";
+      feedback.classList.add('text-emerald-700');
+      window.location.href = url;
+    } catch (err) {
+      feedback.textContent = "Erreur réseau : " + err.message;
+      feedback.classList.add('text-red-600');
+      btn.disabled = false;
+      btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
+    }
+  });
   </script>
 </body>
 </html>
