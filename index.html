@@ -130,11 +130,10 @@
     © 2026 Djassa24 (djassa24.com) — Tous droits réservés.
   </footer>
 
-  <!-- Connexion Supabase + Redirection WhatsApp -->
+ <!-- Connexion Supabase + Redirection WhatsApp -->
   <script>
     const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
     const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     document.getElementById('signupForm').addEventListener('submit', async function(e) {
       e.preventDefault();
@@ -146,30 +145,37 @@
 
       btn.disabled = true;
       btn.textContent = "Création de votre boutique en cours...";
+      feedback.classList.remove('hidden', 'text-red-600', 'text-emerald-700');
+
+      const adminWhatsApp = "2250506213818";
+      const message = `Bonjour Djassa24 ! Je souhaite activer mes 7 jours d'essai gratuit.\n\n• Boutique : ${shop}\n• Mon WhatsApp : ${phone}\n• Produits : ${cat}`;
+      const url = `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(message)}`;
 
       try {
+        if (!window.supabase) {
+          throw new Error("SDK Supabase non chargé");
+        }
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         const { error } = await db
           .from('stores')
           .insert([{ name: shop, whatsapp: phone, products: cat }]);
 
         if (error) {
-        feedback.textContent = "Erreur Supabase : " + error.message;
+          feedback.textContent = "Erreur Supabase : " + error.message;
+          feedback.classList.add('text-red-600');
+          btn.disabled = false;
+          btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
+          return;
+        }
+
+        feedback.textContent = "Boutique enregistrée ! Redirection vers WhatsApp...";
+        feedback.classList.add('text-emerald-700');
+        window.location.href = url;
+      } catch (err) {
+        feedback.textContent = "Erreur : " + err.message;
         feedback.classList.add('text-red-600');
         btn.disabled = false;
         btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
-        return;
       }
-
-      feedback.textContent = "Boutique enregistrée ! Redirection vers WhatsApp...";
-      feedback.classList.add('text-emerald-700');
-      window.location.href = url;
-    } catch (err) {
-      feedback.textContent = "Erreur réseau : " + err.message;
-      feedback.classList.add('text-red-600');
-      btn.disabled = false;
-      btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
-    }
-  });
+    });
   </script>
-</body>
-</html>
