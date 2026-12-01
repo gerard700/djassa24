@@ -148,29 +148,34 @@
       const url = `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(message)}`;
 
       try {
-        const res = await fetch('/api/signup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: shop, whatsapp: phone, products: cat })
-        });
-        const data = await res.json();
+          const res = await fetch('/api/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: shop, whatsapp: phone, products: cat })
+          });
 
-        if (!res.ok) {
-          feedback.textContent = "Erreur : " + (data.error || "Impossible d'enregistrer la boutique");
-          feedback.classList.add('text-red-600');
-          btn.disabled = false;
-          btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
-          return;
+          const rawText = await res.text();
+          let data = {};
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {}
+
+          if (!res.ok) {
+            feedback.textContent = "Erreur : " + (data.error || rawText || "Impossible d'enregistrer la boutique");
+            feedback.classList.add('text-red-600');
+            btn.disabled = false;
+            btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
+            return;
+          }
+
+          feedback.textContent = "Boutique enregistrée ! Redirection vers WhatsApp...";
+          feedback.classList.add('text-emerald-700');
+          window.location.href = url;
+        } catch (err) {
+          feedback.textContent = "Connexion instable (" + err.message + "). Ouverture de WhatsApp...";
+          feedback.classList.add('text-amber-600');
+          setTimeout(() => {
+            window.location.href = url;
+          }, 1500);
         }
-
-        feedback.textContent = "Boutique enregistrée ! Redirection vers WhatsApp...";
-        feedback.classList.add('text-emerald-700');
-        window.location.href = url;
-      } catch (err) {
-        feedback.textContent = "Erreur réseau : " + err.message;
-        feedback.classList.add('text-red-600');
-        btn.disabled = false;
-        btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
-      }
-    });
   </script> 
