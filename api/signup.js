@@ -9,8 +9,7 @@ export default async function handler(req, res) {
   }
 
   const supabaseUrl = "https://xbottljgclefneasygic.supabase.co";
-  const supabaseKey = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
-
+  const supabaseKey = "";eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhib3R0bGpnY2llZm5lYXN5Z2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4OTM2MDYsImV4cCI6MjExMTQ2OTYwNn0.rtz3GI27V6kKcGwaFfGs5NgXu2aeNd6mNpwA3KOercg
   try {
     const response = await fetch(`${supabaseUrl}/rest/v1/stores`, {
       method: 'POST',
