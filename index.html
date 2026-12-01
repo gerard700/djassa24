@@ -129,12 +129,8 @@
   <footer class="bg-slate-950 text-slate-400 text-center py-6 text-xs">
     © 2026 Djassa24 (djassa24.com) — Tous droits réservés.
   </footer>
-
- <!-- Connexion Supabase + Redirection WhatsApp -->
+<!-- Envoi via API Vercel + Redirection WhatsApp -->
   <script>
-    const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
-
     document.getElementById('signupForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
@@ -152,16 +148,15 @@
       const url = `https://wa.me/${adminWhatsApp}?text=${encodeURIComponent(message)}`;
 
       try {
-        if (!window.supabase) {
-          throw new Error("SDK Supabase non chargé");
-        }
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const { error } = await db
-          .from('stores')
-          .insert([{ name: shop, whatsapp: phone, products: cat }]);
+        const res = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: shop, whatsapp: phone, products: cat })
+        });
+        const data = await res.json();
 
-        if (error) {
-          feedback.textContent = "Erreur Supabase : " + error.message;
+        if (!res.ok) {
+          feedback.textContent = "Erreur : " + (data.error || "Impossible d'enregistrer la boutique");
           feedback.classList.add('text-red-600');
           btn.disabled = false;
           btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
@@ -172,10 +167,10 @@
         feedback.classList.add('text-emerald-700');
         window.location.href = url;
       } catch (err) {
-        feedback.textContent = "Erreur : " + err.message;
+        feedback.textContent = "Erreur réseau : " + err.message;
         feedback.classList.add('text-red-600');
         btn.disabled = false;
         btn.textContent = "Activer mes 7 jours gratuits sur WhatsApp";
       }
     });
-  </script>
+  </script> 
