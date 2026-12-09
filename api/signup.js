@@ -31,9 +31,7 @@ export default async function handler(req, res) {
     }
 
     return res.status(200).json({ ok: true, store: data[0] || null });
-  } catch (err) {
-    return res.status(500).json({
-      error: err.message || 'Erreur serveur Vercel'
-    });
+ } catch (err) {
+    const detail = err?.cause?.code || err?.cause?.message || err?.message || 'Erreur inconnue';
+    return res.status(500).json({ error: `Détail : ${detail}` });
   }
-}
