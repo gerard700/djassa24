@@ -35,3 +35,4 @@ export default async function handler(req, res) {
     const detail = err?.cause?.code || err?.cause?.message || err?.message || 'Erreur inconnue';
     return res.status(500).json({ error: `Détail : ${detail}` });
   }
+}
