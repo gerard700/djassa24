@@ -9,8 +9,9 @@ export default async function handler(req, res) {
   }
 
   const supabaseUrl = "https://xbottljgclefneasygic.supabase.co";
-  const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhib3R0bGpnY2llZm5lYXN5Z2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4OTM2MDYsImV4cCI6MjExMTQ2OTYwNn0.rtz3GI27V6kKcGwaFfGs5NgXu2aeNd6mNpwA3KOercg ";
-  try {    
+  const supabaseKey = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
+
+  try {
     const response = await fetch(`${supabaseUrl}/rest/v1/stores`, {
       method: 'POST',
       headers: {
@@ -22,16 +23,20 @@ export default async function handler(req, res) {
       body: JSON.stringify([{ name, whatsapp, products }])
     });
 
-    const data = await response.json();
+    const text = await response.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch (_) {}
 
     if (!response.ok) {
       return res.status(response.status).json({
-        error: data.message || 'Erreur insertion Supabase'
+        error: (data && (data.message || data.error)) || text || `Erreur Supabase (${response.status})`
       });
     }
 
-    return res.status(200).json({ ok: true, store: data[0] || null });
- } catch (err) {
+    return res.status(200).json({ ok: true, store: (Array.isArray(data) && data[0]) || data || null });
+  } catch (err) {
     const detail = err?.cause?.code || err?.cause?.message || err?.message || 'Erreur inconnue';
     return res.status(500).json({ error: `Détail : ${detail}` });
   }
