@@ -90,15 +90,15 @@
           return;
         }
 
-        feedback.textContent = 'Boutique enregistrée. Ouverture de WhatsApp...';
-        feedback.className = 'text-sm text-center text-emerald-700';
-        window.location.href = waUrl;
-      } catch (err) {
-        feedback.textContent = 'Connexion interrompue. Ouverture de WhatsApp...';
-        feedback.className = 'text-sm text-center text-amber-600';
-        setTimeout(function () {
-          window.location.href = waUrl;
-        }, 1200);
+       feedback.textContent = 'Boutique créée ! Ouverture de votre boutique...';
+      feedback.className = 'text-sm text-center text-emerald-700';
+      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&products=${encodeURIComponent(products)}`;
+    } catch (err) {
+      feedback.textContent = 'Erreur réseau. Veuillez réessayer.';
+      feedback.className = 'text-sm text-center text-red-600';
+      btn.disabled = false;
+      btn.textContent = 'Ouvrir ma boutique';
+    }
       }
     });
   </script>
