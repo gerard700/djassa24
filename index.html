@@ -38,13 +38,24 @@
 
       <div>
         <label class="block text-sm font-medium mb-1">Moyens de paiement acceptés (optionnel)</label>
-        <div class="space-y-1 text-sm">
+        <div class="space-y-1 text-sm max-h-[180px] overflow-y-auto border border-slate-200 rounded-lg p-3">
+          <p class="text-xs font-bold text-slate-500">AFRIQUE DE L'OUEST</p>
           <label class="flex items-center gap-2"><input type="checkbox" id="pay-especes" checked> Espèces à la livraison</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-wave"> Wave</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-orange"> Orange Money</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mtn"> MTN MoMo</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-moov"> Moov Money</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-airtel"> Airtel Money</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-wave"> Wave - CI, Sénégal, Mali, Burkina, Bénin</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-orange"> Orange Money - CI, Sénégal, Mali, Burkina, Guinée, Niger</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mtn"> MTN MoMo - CI, Bénin, Guinée, Cameroun, Ghana</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-moov"> Moov Money - CI, Bénin, Togo, Niger, Mali</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-airtel"> Airtel Money - Burkina, Niger, Tchad, Congo, Madagascar</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-free"> Free Money - Sénégal</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-emoney"> E-Money - Sénégal</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-flooz"> Flooz / TMoney - Togo, Bénin</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-celtiis"> Celtiis Cash - Bénin</label>
+          <p class="text-xs font-bold text-slate-500 pt-2">AFRIQUE CENTRALE / EST</p>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mpesa"> M-Pesa - Kenya, Tanzanie, RDC, Mozambique</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mtn-centre"> MTN MoMo - Cameroun, Congo, Rwanda, Ouganda</label>
+          <p class="text-xs font-bold text-slate-500 pt-2">AUTRES</p>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-virement"> Virement bancaire</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-carte"> Carte bancaire</label>
         </div>
         <p class="text-xs text-slate-500 mt-1">On n'affiche pas ton numéro, juste le nom. Tu donneras ton numéro en privé sur WhatsApp.</p>
       </div>
@@ -92,6 +103,14 @@
       if (document.getElementById('pay-mtn').checked) paiements.push("MTN MoMo");
       if (document.getElementById('pay-moov').checked) paiements.push("Moov Money");
       if (document.getElementById('pay-airtel').checked) paiements.push("Airtel Money");
+      if (document.getElementById('pay-free').checked) paiements.push("Free Money");
+      if (document.getElementById('pay-emoney').checked) paiements.push("E-Money");
+      if (document.getElementById('pay-flooz').checked) paiements.push("Flooz / TMoney");
+      if (document.getElementById('pay-celtiis').checked) paiements.push("Celtiis Cash");
+      if (document.getElementById('pay-mpesa').checked) paiements.push("M-Pesa");
+      if (document.getElementById('pay-mtn-centre').checked) paiements.push("MTN MoMo (Centre/Est)");
+      if (document.getElementById('pay-virement').checked) paiements.push("Virement bancaire");
+      if (document.getElementById('pay-carte').checked) paiements.push("Carte bancaire");
       const paiement = paiements.join(", ");
 
       if (!name || !whatsapp || !products || !price) {
