@@ -44,8 +44,6 @@
     button:hover { background: var(--accent-hover); }
     .wa-btn { background: var(--wa); color: #052e16; }
     .wa-btn:hover { background: #16a34a; color: #fff; }
-
-    /* Panier flottant */
     .cart-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: #0b1220; border-top: 1px solid var(--border);
@@ -58,8 +56,6 @@
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 480px; width: 100%; padding: 20px; max-height: 85vh; overflow-y: auto; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
-
-    /* Assistant IA */
     .ai-fab {
       position: fixed; right: 16px; bottom: 72px; z-index: 40;
       background: #2563eb; color: #fff; border-radius: 999px; padding: 12px 16px;
@@ -91,10 +87,8 @@
     <div id="catalog" class="grid"></div>
   </div>
 
-  <!-- Bouton Assistant IA -->
   <button type="button" class="ai-fab" id="open-ai-btn">Assistant IA</button>
 
-  <!-- Barre Panier -->
   <div class="cart-bar">
     <div>
       <strong id="cart-summary">Panier : 0 article (0 FCFA)</strong>
@@ -102,7 +96,6 @@
     <button type="button" class="wa-btn" id="open-cart-btn">Commander sur WhatsApp</button>
   </div>
 
-  <!-- Modal Panier -->
   <div class="modal-backdrop" id="cart-modal">
     <div class="modal">
       <h3>Votre panier</h3>
@@ -118,7 +111,6 @@
     </div>
   </div>
 
-  <!-- Modal Assistant IA -->
   <div class="modal-backdrop" id="ai-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -149,13 +141,37 @@
     function getSlugFromUrl() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("v")) return params.get("v").toLowerCase().trim();
+      if (params.get("store")) return params.get("store").toLowerCase().trim().replace(/\s+/g, '-');
       const parts = window.location.pathname.split("/").filter(Boolean);
-      return parts[0] ? parts[0].toLowerCase().trim() : "";
+      if (!parts[0] || parts[0] === 'boutique.html') return "";
+      return parts[0].toLowerCase().trim();
     }
 
     async function initStore() {
+      const params = new URLSearchParams(window.location.search);
       const slug = getSlugFromUrl();
       const catalogEl = document.getElementById("catalog");
+
+      // CAS 1 : On vient de créer depuis index.html -> ?store=Dama Shop
+      if (params.get("store")) {
+        const name = params.get("store");
+        const whatsapp = params.get("wa") || "";
+        const productsText = params.get("products") || "";
+        document.title = `${name} — Djassa24`;
+        document.getElementById("store-name").textContent = name;
+        vendeurData = { nom_boutique: name, whatsapp: whatsapp.replace(/[^\d]/g, '') };
+        allProducts = [{
+          id: 'demo-1',
+          nom: productsText || 'Produits de la boutique',
+          marque: name,
+          description: 'Boutique en cours de création - Contactez sur WhatsApp pour commander',
+          prix: 0,
+          image_url: 'https://via.placeholder.com/400x300?text=Djassa24'
+        }];
+        populateBrands(allProducts);
+        renderProducts(allProducts);
+        return;
+      }
 
       if (!slug) {
         document.getElementById("store-name").textContent = "Boutique introuvable";
@@ -163,6 +179,7 @@
         return;
       }
 
+      // CAS 2 : Vraie boutique dans Supabase
       const { data: vendeur, error } = await db
         .from("vendeurs")
         .select("*")
@@ -239,7 +256,6 @@
     document.getElementById("search-input").addEventListener("input", applyFilters);
     document.getElementById("brand-filter").addEventListener("change", applyFilters);
 
-    // Panier
     window.addToCart = (id) => {
       const prod = allProducts.find(p => p.id === id);
       if (!prod) return;
@@ -317,7 +333,6 @@
       window.open(url, "_blank");
     });
 
-    // Assistant IA local intelligent basé sur le catalogue de la boutique
     document.getElementById("open-ai-btn").addEventListener("click", () => {
       document.getElementById("ai-modal").classList.add("open");
     });
@@ -330,29 +345,24 @@
       if (!allProducts.length) {
         return `Cette boutique n'a pas encore de produits publiés. Vous pouvez contacter directement ${vendeurData?.nom_boutique || "le vendeur"} sur WhatsApp.`;
       }
-
       const matches = allProducts.filter(p =>
         (p.nom && q.includes(p.nom.toLowerCase())) ||
         (p.marque && q.includes(p.marque.toLowerCase())) ||
         p.nom.toLowerCase().split(" ").some(w => w.length > 3 && q.includes(w))
       );
-
       if (matches.length) {
         const listText = matches.slice(0, 4).map(p =>
           `• **${p.nom}**${p.marque ? ` (${p.marque})` : ""} : **${formatFCFA(p.prix)}**${p.description ? ` — ${p.description}` : ""}`
         ).join("<br/>");
         return `Voici ce que j'ai trouvé dans **${vendeurData.nom_boutique}** :<br/>${listText}<br/>Ajoutez au panier pour commander directement sur WhatsApp.`;
       }
-
       if (q.includes("prix") || q.includes("combien") || q.includes("catalogue") || q.includes("liste")) {
         const preview = allProducts.slice(0, 5).map(p => `• ${p.nom} : ${formatFCFA(p.prix)}`).join("<br/>");
         return `Voici quelques articles disponibles chez **${vendeurData.nom_boutique}** :<br/>${preview}<br/>Dites-moi un produit ou une marque pour plus de détails.`;
       }
-
       if (q.includes("livraison") || q.includes("paiement") || q.includes("commander") || q.includes("whatsapp")) {
         return `Pour commander, ajoutez vos articles au panier puis cliquez sur **Commander sur WhatsApp**. Vous pourrez préciser votre quartier/ville de livraison et convenir du paiement avec **${vendeurData.nom_boutique}**.`;
       }
-
       return `Je n'ai pas trouvé de correspondance exacte pour "${question}". Essayez avec le nom d'un produit, une marque, ou demandez la liste des articles disponibles.`;
     }
 
@@ -362,7 +372,6 @@
       const text = input.value.trim();
       if (!text) return;
       const box = document.getElementById("chat-box");
-
       box.innerHTML += `<div class="bubble user">${text}</div>`;
       const answer = replyAI(text);
       box.innerHTML += `<div class="bubble ai">${answer}</div>`;
