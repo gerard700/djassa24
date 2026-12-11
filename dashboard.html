@@ -102,4 +102,213 @@
           <button type="button" class="secondary" id="copy-link-btn">Copier le lien</button>
           <a id="open-shop-btn" target="_blank" style="text-decoration:none;"><button type="button">Voir ma boutique</button></a>
         </div>
-     
+      </div>
+
+      <div class="card">
+        <h2>✏️ Mon profil boutique</h2>
+        <p style="color:var(--muted); margin-top:-6px;">Ce que les clientes voient en haut de ta boutique.</p>
+        <form id="profile-form">
+          <div class="grid">
+            <div><label>Photo ou Logo (lien https://...)</label><input type="text" id="prof-photo" placeholder="Colle le lien de ta photo" /></div>
+            <div><label>Ville *</label><input type="text" id="prof-ville" placeholder="Ex : Korhogo" /></div>
+            <div><label>Quartier / Zone</label><input type="text" id="prof-quartier" placeholder="Ex : Soba, Cocody" /></div>
+          </div>
+          <div style="margin-top:12px;"><label>Bio / Description</label><textarea id="prof-bio" placeholder="Ex. Je vends des chaussures pour femmes à Korhogo, livraison rapide, qualité garantie."></textarea></div>
+          <div style="margin-top:12px;"><label>Moyens de paiement acceptés</label>
+            <div class="pay-grid">
+              <label><input type="checkbox" value="Espèces à la livraison" class="pay-check"> Espèces</label>
+              <label><input type="checkbox" value="Wave" class="pay-check"> Wave</label>
+              <label><input type="checkbox" value="Orange Money" class="pay-check"> Orange Money</label>
+              <label><input type="checkbox" value="MTN MoMo" class="pay-check"> MTN MoMo</label>
+              <label><input type="checkbox" value="Moov Money" class="pay-check"> Moov Money</label>
+              <label><input type="checkbox" value="Airtel Money" class="pay-check"> Airtel Money</label>
+              <label><input type="checkbox" value="Free Money" class="pay-check"> Free Money</label>
+              <label><input type="checkbox" value="E-Money" class="pay-check"> E-Money</label>
+              <label><input type="checkbox" value="Flooz / TMoney" class="pay-check"> Flooz / TMoney</label>
+              <label><input type="checkbox" value="Celtiis Cash" class="pay-check"> Celtiis Cash</label>
+              <label><input type="checkbox" value="M-Pesa" class="pay-check"> M-Pesa</label>
+              <label><input type="checkbox" value="Virement bancaire" class="pay-check"> Virement</label>
+              <label><input type="checkbox" value="Carte bancaire" class="pay-check"> Carte</label>
+            </div>
+          </div>
+          <div style="margin-top:16px;"><button type="submit" id="save-profile-btn">Enregistrer mon profil</button></div>
+          <div id="profile-msg" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Ajouter un produit (multi-produits & multi-marques)</h2>
+        <form id="product-form">
+          <div class="grid">
+            <div><label>Nom du produit *</label><input type="text" id="prod-nom" placeholder="Ex : Basket Air" required /></div>
+            <div><label>Marque</label><input type="text" id="prod-marque" placeholder="Ex : Nike, Zara, Sans marque..." /></div>
+            <div><label>Prix (FCFA) *</label><input type="number" id="prod-prix" min="100" step="1" placeholder="Ex : 15000" required /></div>
+            <div><label>Photo du produit</label><input type="file" id="prod-image" accept="image/*" /></div>
+          </div>
+          <div style="margin-top:12px;"><label>Description / tailles / couleurs</label><textarea id="prod-desc" placeholder="Détails utiles pour les clients et l'assistant IA..."></textarea></div>
+          <div style="margin-top:16px;"><button type="submit" id="add-prod-btn">Publier le produit</button></div>
+          <div id="prod-msg" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Mes produits (<span id="prod-count">0</span>)</h2>
+        <div id="products-container" class="product-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentUser = null;
+    let currentVendeur = null;
+    const cleanSlug = (str) => str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+    const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
+    const tabRegister = document.getElementById("tab-register");
+    const tabLogin = document.getElementById("tab-login");
+    const registerForm = document.getElementById("register-form");
+    const loginForm = document.getElementById("login-form");
+    const authMsg = document.getElementById("auth-msg");
+    tabRegister.addEventListener("click", () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerForm.classList.remove("hidden"); loginForm.classList.add("hidden"); authMsg.textContent = ""; });
+    tabLogin.addEventListener("click", () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginForm.classList.remove("hidden"); registerForm.classList.add("hidden"); authMsg.textContent = ""; });
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authMsg.textContent = "Création de votre boutique en cours...";
+      const nom = document.getElementById("reg-nom").value.trim();
+      const slug = cleanSlug(document.getElementById("reg-slug").value || nom);
+      const whatsapp = document.getElementById("reg-whatsapp").value.replace(/\D/g, "");
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+      if (!slug || whatsapp.length < 8) { authMsg.textContent = "Vérifiez le lien de boutique et le numéro WhatsApp (avec indicatif)."; return; }
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) { authMsg.textContent = "Erreur inscription : " + error.message; return; }
+      const userId = data.user?.id;
+      if (!userId) { authMsg.textContent = "Vérifiez votre boîte mail pour confirmer votre compte, puis connectez-vous."; return; }
+      const { error: vErr } = await db.from("vendeurs").insert([{ id: userId, nom_boutique: nom, slug, whatsapp, plan: "essai_7_jours" }]);
+      if (vErr) { authMsg.textContent = "Erreur profil boutique (lien peut-être déjà pris) : " + vErr.message; return; }
+      await loadSession();
+    });
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authMsg.textContent = "Connexion...";
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) { authMsg.textContent = "Erreur connexion : " + error.message; return; }
+      await loadSession();
+    });
+    document.getElementById("logout-btn").addEventListener("click", async () => { await db.auth.signOut(); location.reload(); });
+    async function loadSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.user) {
+        document.getElementById("auth-section").classList.remove("hidden");
+        document.getElementById("dashboard-section").classList.add("hidden");
+        document.getElementById("user-bar").classList.add("hidden");
+        return;
+      }
+      currentUser = session.user;
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("dashboard-section").classList.remove("hidden");
+      document.getElementById("user-bar").classList.remove("hidden");
+      const { data: vendeur } = await db.from("vendeurs").select("*").eq("id", currentUser.id).single();
+      currentVendeur = vendeur;
+      if (vendeur) {
+        const publicUrl = `${window.location.origin}/boutique.html?v=${vendeur.slug}`;
+        document.getElementById("shop-title").textContent = vendeur.nom_boutique;
+        document.getElementById("shop-wa").textContent = "+" + vendeur.whatsapp;
+        document.getElementById("shop-public-link").textContent = publicUrl;
+        document.getElementById("open-shop-btn").href = publicUrl;
+        const photo = vendeur.photo || vendeur.logo || vendeur.photo_url || "";
+        const avatar = document.getElementById("dash-avatar");
+        const letter = (vendeur.nom_boutique || "D").trim().charAt(0).toUpperCase();
+        if (photo) avatar.innerHTML = `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.parentElement.textContent='${letter}'" />`;
+        else avatar.textContent = letter;
+        const ville = vendeur.ville || vendeur.city || "";
+        const quartier = vendeur.quartier || vendeur.zone || "";
+        document.getElementById("shop-ville-line").textContent = ville ? `📍 ${ville}${quartier ? " - " + quartier : ""}` : "";
+        document.getElementById("shop-bio-line").textContent = vendeur.bio || vendeur.description || "";
+        document.getElementById("prof-photo").value = photo || "";
+        document.getElementById("prof-ville").value = ville || "";
+        document.getElementById("prof-quartier").value = quartier || "";
+        document.getElementById("prof-bio").value = vendeur.bio || vendeur.description || "";
+        const paiementTxt = vendeur.paiement || vendeur.moyens_paiement || vendeur.paiements || "";
+        document.querySelectorAll(".pay-check").forEach(cb => { cb.checked = paiementTxt.includes(cb.value); });
+      }
+      await loadProducts();
+    }
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("profile-msg");
+      const btn = document.getElementById("save-profile-btn");
+      btn.disabled = true; msg.textContent = "Enregistrement...";
+      const photo = document.getElementById("prof-photo").value.trim();
+      const ville = document.getElementById("prof-ville").value.trim();
+      const quartier = document.getElementById("prof-quartier").value.trim();
+      const bio = document.getElementById("prof-bio").value.trim();
+      const paiements = [...document.querySelectorAll(".pay-check:checked")].map(c => c.value);
+      const paiement = paiements.join(", ");
+      const { error } = await db.from("vendeurs").update({ photo: photo || null, ville: ville || null, quartier: quartier || null, bio: bio || null, paiement: paiement || null }).eq("id", currentUser.id);
+      btn.disabled = false;
+      if (error) { msg.textContent = "Erreur : " + error.message + " — Vérifie que les colonnes photo, ville, quartier, bio, paiement existent dans Supabase."; return; }
+      msg.textContent = "✅ Profil enregistré ! Va voir ta boutique, photo + ville + bio + paiements sont à jour.";
+      await loadSession();
+    });
+    async function loadProducts() {
+      const { data: produits, error } = await db.from("produits").select("*").eq("vendeur_id", currentUser.id).order("created_at", { ascending: false });
+      const container = document.getElementById("products-container");
+      document.getElementById("prod-count").textContent = produits?.length || 0;
+      if (error || !produits?.length) { container.innerHTML = "<p style='color:var(--muted)'>Aucun produit ajouté pour le moment.</p>"; return; }
+      container.innerHTML = produits.map(p => `
+        <div class="product-item">
+          <img src="${p.image_url || 'https://via.placeholder.com/400x250?text=Djassa24'}" alt="${p.nom}" />
+          <div class="product-body">
+            <div>
+              <div style="font-size:0.8rem; color:var(--muted);">${p.marque || 'Marque non précisée'}</div>
+              <strong>${p.nom}</strong>
+              <div class="price">${formatFCFA(p.prix)}</div>
+              <div style="font-size:0.85rem; color:var(--muted);">${p.description || ''}</div>
+            </div>
+            <div class="row-actions"><span style="font-size:0.8rem; color:var(--green);">En ligne</span><button class="danger" onclick="deleteProduct('${p.id}')">Supprimer</button></div>
+          </div>
+        </div>
+      `).join("");
+    }
+    window.deleteProduct = async (id) => { if (!confirm("Supprimer ce produit ?")) return; await db.from("produits").delete().eq("id", id); await loadProducts(); };
+    document.getElementById("product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prodMsg = document.getElementById("prod-msg");
+      const btn = document.getElementById("add-prod-btn");
+      btn.disabled = true; prodMsg.textContent = "Publication en cours...";
+      const nom = document.getElementById("prod-nom").value.trim();
+      const marque = document.getElementById("prod-marque").value.trim();
+      const prix = parseInt(document.getElementById("prod-prix").value, 10);
+      const description = document.getElementById("prod-desc").value.trim();
+      const fileInput = document.getElementById("prod-image");
+      let imageUrl = null;
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const ext = file.name.split(".").pop() || "jpg";
+        const path = `${currentUser.id}/${Date.now()}.${ext}`;
+        const { error: upErr } = await db.storage.from("produits-images").upload(path, file);
+        if (upErr) { prodMsg.textContent = "Erreur upload image : " + upErr.message; btn.disabled = false; return; }
+        const { data: pub } = db.storage.from("produits-images").getPublicUrl(path);
+        imageUrl = pub.publicUrl;
+      }
+      const { error: insErr } = await db.from("produits").insert([{ vendeur_id: currentUser.id, nom, marque: marque || null, prix, description: description || null, image_url: imageUrl, disponible: true }]);
+      btn.disabled = false;
+      if (insErr) { prodMsg.textContent = "Erreur ajout produit : " + insErr.message; return; }
+      prodMsg.textContent = "Produit ajouté avec succès !";
+      e.target.reset();
+      await loadProducts();
+    });
+    document.getElementById("copy-link-btn").addEventListener("click", () => {
+      const txt = document.getElementById("shop-public-link").textContent;
+      navigator.clipboard.writeText(txt);
+      alert("Lien copié : " + txt);
+    });
+    loadSession();
+  </script>
+</body>
+</html>
