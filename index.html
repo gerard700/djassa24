@@ -36,6 +36,13 @@
         <p class="text-xs text-slate-500 mt-1">Si tu n'as pas de photo, on mettra la lettre de ta boutique. Ex : D pour Dama Shop.</p>
       </div>
 
+      <div>
+        <label class="block text-sm font-medium mb-1">Bio / Description de ta boutique (optionnel)</label>
+        <textarea id="shop-bio" rows="2" placeholder="Ex. Je vends des chaussures pour femmes à Korhogo, livraison rapide, qualité garantie."
+          class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+        <p class="text-xs text-slate-500 mt-1">2 phrases qui donnent confiance aux clientes.</p>
+      </div>
+
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-sm font-medium mb-1">Ville</label>
@@ -107,6 +114,7 @@
       const name = document.getElementById('shop-name').value.trim();
       const whatsapp = document.getElementById('shop-whatsapp').value.trim();
       const photo = document.getElementById('shop-photo').value.trim();
+      const bio = document.getElementById('shop-bio').value.trim();
       const ville = document.getElementById('shop-ville').value.trim();
       const quartier = document.getElementById('shop-quartier').value.trim();
       const products = document.getElementById('shop-products').value.trim();
@@ -140,14 +148,14 @@
       feedback.textContent = '';
       
       try {
-        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, photo, ville, quartier, paiement, products, price }));
+        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, photo, bio, ville, quartier, paiement, products, price }));
       } catch (_) {}
 
       try {
         await fetch('/api/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, whatsapp, photo, ville, quartier, paiement, products, price })
+          body: JSON.stringify({ name, whatsapp, photo, bio, ville, quartier, paiement, products, price })
         });
       } catch (err) {
         console.log('API en panne, on continue quand même', err);
@@ -156,7 +164,7 @@
       feedback.textContent = 'Boutique créée ! Ouverture de votre boutique...';
       feedback.className = 'text-sm text-center text-emerald-700';
       
-      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&photo=${encodeURIComponent(photo)}&ville=${encodeURIComponent(ville)}&quartier=${encodeURIComponent(quartier)}&paiement=${encodeURIComponent(paiement)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
+      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&photo=${encodeURIComponent(photo)}&bio=${encodeURIComponent(bio)}&ville=${encodeURIComponent(ville)}&quartier=${encodeURIComponent(quartier)}&paiement=${encodeURIComponent(paiement)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
     });
   </script>
 </body>
