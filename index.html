@@ -13,7 +13,7 @@
       Activez vos 7 jours d'essai gratuit sur WhatsApp.
     </p>
 
-    <form id="signup-form" class="space-y-4">
+    <form id="signup-form" class="space-y-4" onsubmit="return false;">
       <div>
         <label class="block text-sm font-medium mb-1">Nom de votre boutique</label>
         <input id="shop-name" type="text" required placeholder="Ex. Dama Shop"
@@ -48,6 +48,7 @@
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
+      e.stopPropagation();
 
       const name = document.getElementById('shop-name').value.trim();
       const whatsapp = document.getElementById('shop-whatsapp').value.trim();
@@ -62,44 +63,29 @@
       btn.disabled = true;
       btn.textContent = 'Activation en cours...';
       feedback.textContent = '';
-
-      const cleanPhone = whatsapp.replace(/[^\d]/g, '') || '2250506213818';
-      const text = encodeURIComponent(
-        `Bonjour Djassa24, je souhaite activer mes 7 jours d'essai gratuit pour la boutique "${name}" (${products}). Numéro : ${whatsapp}`
-      );
-      const waUrl = `https://wa.me/${cleanPhone}?text=${text}`;
-
+      
+      // On sauvegarde pour que boutique.html puisse retrouver les infos
+      // même si la page se recharge
       try {
-        const res = await fetch('/api/signup', {
+        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, products }));
+      } catch (_) {}
+
+      // On essaie d'enregistrer sur l'API, mais on NE BLOQUE PAS si ça échoue
+      try {
+        await fetch('/api/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, whatsapp, products })
         });
-
-        const raw = await res.text();
-        let data = {};
-        try {
-          data = JSON.parse(raw);
-        } catch (_) {}
-
-        if (!res.ok) {
-          feedback.textContent = data.error || raw || `Erreur serveur (${res.status})`;
-          feedback.className = 'text-sm text-center text-red-600';
-          btn.disabled = false;
-          btn.textContent = 'Activer mes 7 jours gratuits sur WhatsApp';
-          return;
-        }
-
-       feedback.textContent = 'Boutique créée ! Ouverture de votre boutique...';
-      feedback.className = 'text-sm text-center text-emerald-700';
-      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&products=${encodeURIComponent(products)}`;
-    } catch (err) {
-      feedback.textContent = 'Erreur réseau. Veuillez réessayer.';
-      feedback.className = 'text-sm text-center text-red-600';
-      btn.disabled = false;
-      btn.textContent = 'Ouvrir ma boutique';
-    }
+      } catch (err) {
+        console.log('API en panne, on continue quand même', err);
       }
+
+      feedback.textContent = 'Boutique créée ! Ouverture de votre boutique...';
+      feedback.className = 'text-sm text-center text-emerald-700';
+      
+      // On ouvre la boutique, c'est ça le plus important
+      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&products=${encodeURIComponent(products)}`;
     });
   </script>
 </body>
