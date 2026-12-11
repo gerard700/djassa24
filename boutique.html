@@ -26,6 +26,7 @@
     .seller-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: #fff; flex-shrink: 0; overflow: hidden; }
     .seller-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .store-meta { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .store-bio { font-size: 0.9rem; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; line-height: 1.5; }
     .pay-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; align-items: center; }
     .pay-label { font-size: 0.82rem; color: var(--muted); margin-right: 4px; }
     .pay-badge { background: #0b1220; border: 1px solid var(--border); color: var(--text); font-size: 0.78rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
@@ -89,6 +90,8 @@
       </div>
       <img src="logo.png" alt="Djassa24" style="height:42px; width:auto; background:#fff; border-radius:10px; padding:4px;" />
     </header>
+
+    <div id="store-bio" class="store-bio" style="display:none;"></div>
 
     <div id="payment-wrap" class="pay-wrap" style="display:none;">
       <span class="pay-label">💳 Paiements acceptés :</span>
@@ -157,6 +160,7 @@
     let currentPaiement = "";
     let currentVille = "";
     let currentQuartier = "";
+    let currentBio = "";
 
     const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
 
@@ -191,6 +195,15 @@
       else el.textContent = `📍 ${quartier}`;
     }
 
+    function updateBio(bio) {
+      currentBio = bio || "";
+      const el = document.getElementById("store-bio");
+      if (!el) return;
+      if (!bio) { el.style.display = "none"; return; }
+      el.style.display = "block";
+      el.textContent = bio;
+    }
+
     function updatePayments(paiementText) {
       currentPaiement = paiementText || "";
       const wrap = document.getElementById("payment-wrap");
@@ -220,6 +233,7 @@
         const name = params.get("store");
         const whatsapp = params.get("wa") || "";
         const photo = params.get("photo") || "";
+        const bio = params.get("bio") || "";
         const ville = params.get("ville") || "";
         const quartier = params.get("quartier") || "";
         const paiement = params.get("paiement") || "";
@@ -230,8 +244,9 @@
         document.getElementById("store-name").textContent = name;
         updateSellerAvatar(photo, name);
         updateStoreMeta(ville, quartier);
+        updateBio(bio);
         updatePayments(paiement);
-        vendeurData = { nom_boutique: name, whatsapp: whatsapp.replace(/[^\d]/g, ''), photo: photo, ville: ville, quartier: quartier, paiement: paiement };
+        vendeurData = { nom_boutique: name, whatsapp: whatsapp.replace(/[^\d]/g, ''), photo: photo, bio: bio, ville: ville, quartier: quartier, paiement: paiement };
         allProducts = [{
           id: 'demo-1',
           nom: productsText || 'Produits de la boutique',
@@ -272,6 +287,8 @@
       const villeSupabase = vendeur.ville || vendeur.city || "";
       const quartierSupabase = vendeur.quartier || vendeur.zone || vendeur.quartier_livraison || "";
       updateStoreMeta(villeSupabase, quartierSupabase);
+      const bioSupabase = vendeur.bio || vendeur.description || vendeur.description_boutique || "";
+      updateBio(bioSupabase);
       const paiementSupabase = vendeur.paiement || vendeur.moyens_paiement || vendeur.paiements || "";
       updatePayments(paiementSupabase);
 
@@ -441,8 +458,8 @@
         const preview = allProducts.slice(0, 5).map(p => `• ${p.nom} : ${formatFCFA(p.prix)}`).join("<br/>");
         return `Voici quelques articles disponibles chez **${vendeurData.nom_boutique}** :<br/>${preview}<br/>Dites-moi un produit ou une marque pour plus de détails.`;
       }
-      if (q.includes("livraison") || q.includes("paiement") || q.includes("commander") || q.includes("whatsapp") || q.includes("ville") || q.includes("quartier") || q.includes("ou")) {
-        return `Pour commander, ajoutez vos articles au panier puis cliquez sur **Commander sur WhatsApp**. Boutique située à **${currentVille || "voir avec la vendeuse"}${currentQuartier ? ` - ${currentQuartier}` : ""}**. Paiements acceptés : ${currentPaiement || "à voir avec la vendeuse"}.`;
+      if (q.includes("livraison") || q.includes("paiement") || q.includes("commander") || q.includes("whatsapp") || q.includes("ville") || q.includes("quartier") || q.includes("ou") || q.includes("vendeuse") || q.includes("boutique") || q.includes("qui")) {
+        return `**${vendeurData.nom_boutique}** — 📍 ${currentVille || "voir avec la vendeuse"}${currentQuartier ? ` - ${currentQuartier}` : ""}. ${currentBio ? currentBio + " " : ""}Paiements acceptés : ${currentPaiement || "à voir avec la vendeuse"}. Pour commander, ajoutez au panier puis cliquez sur **Commander sur WhatsApp**.`;
       }
       return `Je n'ai pas trouvé de correspondance exacte pour "${question}". Essayez avec le nom d'un produit, une marque, ou demandez la liste des articles disponibles.`;
     }
