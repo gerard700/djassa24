@@ -37,6 +37,19 @@
       </div>
 
       <div>
+        <label class="block text-sm font-medium mb-1">Moyens de paiement acceptés (optionnel)</label>
+        <div class="space-y-1 text-sm">
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-especes" checked> Espèces à la livraison</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-wave"> Wave</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-orange"> Orange Money</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mtn"> MTN MoMo</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-moov"> Moov Money</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="pay-airtel"> Airtel Money</label>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">On n'affiche pas ton numéro, juste le nom. Tu donneras ton numéro en privé sur WhatsApp.</p>
+      </div>
+
+      <div>
         <label class="block text-sm font-medium mb-1">Nom du produit</label>
         <input id="shop-products" type="text" required placeholder="Ex. Chaussures"
           class="w-full border border-slate-300 rounded-lg px-3 py-2" />
@@ -72,6 +85,15 @@
       const products = document.getElementById('shop-products').value.trim();
       const price = document.getElementById('shop-price').value.trim();
 
+      const paiements = [];
+      if (document.getElementById('pay-especes').checked) paiements.push("Espèces à la livraison");
+      if (document.getElementById('pay-wave').checked) paiements.push("Wave");
+      if (document.getElementById('pay-orange').checked) paiements.push("Orange Money");
+      if (document.getElementById('pay-mtn').checked) paiements.push("MTN MoMo");
+      if (document.getElementById('pay-moov').checked) paiements.push("Moov Money");
+      if (document.getElementById('pay-airtel').checked) paiements.push("Airtel Money");
+      const paiement = paiements.join(", ");
+
       if (!name || !whatsapp || !products || !price) {
         feedback.textContent = 'Merci de remplir tous les champs, y compris le prix.';
         feedback.className = 'text-sm text-center text-red-600';
@@ -83,14 +105,14 @@
       feedback.textContent = '';
       
       try {
-        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, photo, products, price }));
+        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, photo, paiement, products, price }));
       } catch (_) {}
 
       try {
         await fetch('/api/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, whatsapp, photo, products, price })
+          body: JSON.stringify({ name, whatsapp, photo, paiement, products, price })
         });
       } catch (err) {
         console.log('API en panne, on continue quand même', err);
@@ -99,7 +121,7 @@
       feedback.textContent = 'Boutique créée ! Ouverture de votre boutique...';
       feedback.className = 'text-sm text-center text-emerald-700';
       
-      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&photo=${encodeURIComponent(photo)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
+      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&photo=${encodeURIComponent(photo)}&paiement=${encodeURIComponent(paiement)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
     });
   </script>
 </body>
