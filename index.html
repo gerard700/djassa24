@@ -30,6 +30,13 @@
       </div>
 
       <div>
+        <label class="block text-sm font-medium mb-1">Photo ou Logo de ta boutique (optionnel)</label>
+        <input id="shop-photo" type="text" placeholder="Colle le lien de ta photo - Ex. https://..."
+          class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        <p class="text-xs text-slate-500 mt-1">Si tu n'as pas de photo, on mettra la lettre de ta boutique. Ex : D pour Dama Shop.</p>
+      </div>
+
+      <div>
         <label class="block text-sm font-medium mb-1">Nom du produit</label>
         <input id="shop-products" type="text" required placeholder="Ex. Chaussures"
           class="w-full border border-slate-300 rounded-lg px-3 py-2" />
@@ -61,6 +68,7 @@
 
       const name = document.getElementById('shop-name').value.trim();
       const whatsapp = document.getElementById('shop-whatsapp').value.trim();
+      const photo = document.getElementById('shop-photo').value.trim();
       const products = document.getElementById('shop-products').value.trim();
       const price = document.getElementById('shop-price').value.trim();
 
@@ -74,18 +82,15 @@
       btn.textContent = 'Activation en cours...';
       feedback.textContent = '';
       
-      // On sauvegarde pour que boutique.html puisse retrouver les infos
-      // même si la page se recharge
       try {
-        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, products, price }));
+        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, photo, products, price }));
       } catch (_) {}
 
-      // On essaie d'enregistrer sur l'API, mais on NE BLOQUE PAS si ça échoue
       try {
         await fetch('/api/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, whatsapp, products, price })
+          body: JSON.stringify({ name, whatsapp, photo, products, price })
         });
       } catch (err) {
         console.log('API en panne, on continue quand même', err);
@@ -94,8 +99,7 @@
       feedback.textContent = 'Boutique créée ! Ouverture de votre boutique...';
       feedback.className = 'text-sm text-center text-emerald-700';
       
-      // On ouvre la boutique, c'est ça le plus important
-      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
+      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&photo=${encodeURIComponent(photo)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
     });
   </script>
 </body>
