@@ -23,6 +23,8 @@
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
     .brand-tag { font-size: 0.78rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
     h1 { margin: 4px 0 0; font-size: 1.6rem; }
+    .seller-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: #fff; flex-shrink: 0; overflow: hidden; }
+    .seller-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
     input, select {
       padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
@@ -71,13 +73,13 @@
   <div class="container">
     <header>
       <div style="display:flex; align-items:center; gap:12px;">
-        <img src="logo.png" alt="Djassa24" style="height:48px; width:auto; background:#fff; border-radius:10px; padding:4px;" />
+        <div id="seller-avatar" class="seller-avatar">D</div>
         <div>
           <div class="brand-tag">Boutique officielle • Djassa24</div>
           <h1 id="store-name">Chargement...</h1>
         </div>
       </div>
-      <a href="/dashboard" style="color:var(--muted); font-size:0.88rem; text-decoration:none;">Ouvrir sa boutique →</a>
+      <img src="logo.png" alt="Djassa24" style="height:42px; width:auto; background:#fff; border-radius:10px; padding:4px;" />
     </header>
 
     <div class="toolbar">
@@ -150,6 +152,17 @@
       return parts[0].toLowerCase().trim();
     }
 
+    function updateSellerAvatar(photo, name) {
+      const el = document.getElementById("seller-avatar");
+      if (!el) return;
+      const letter = (name || "D").trim().charAt(0).toUpperCase();
+      if (photo) {
+        el.innerHTML = `<img src="${photo}" alt="${name}" onerror="this.parentElement.textContent='${letter}'" />`;
+      } else {
+        el.textContent = letter;
+      }
+    }
+
     async function initStore() {
       const params = new URLSearchParams(window.location.search);
       const slug = getSlugFromUrl();
@@ -159,12 +172,14 @@
       if (params.get("store")) {
         const name = params.get("store");
         const whatsapp = params.get("wa") || "";
+        const photo = params.get("photo") || "";
         const productsText = params.get("products") || "";
         const priceParam = params.get("price") || "0";
         const priceValue = Number(priceParam) || 0;
         document.title = `${name} — Djassa24`;
         document.getElementById("store-name").textContent = name;
-        vendeurData = { nom_boutique: name, whatsapp: whatsapp.replace(/[^\d]/g, '') };
+        updateSellerAvatar(photo, name);
+        vendeurData = { nom_boutique: name, whatsapp: whatsapp.replace(/[^\d]/g, ''), photo: photo };
         allProducts = [{
           id: 'demo-1',
           nom: productsText || 'Produits de la boutique',
@@ -200,6 +215,8 @@
       vendeurData = vendeur;
       document.title = `${vendeur.nom_boutique} — Djassa24`;
       document.getElementById("store-name").textContent = vendeur.nom_boutique;
+      const photoSupabase = vendeur.photo || vendeur.logo || vendeur.photo_url || vendeur.logo_url || "";
+      updateSellerAvatar(photoSupabase, vendeur.nom_boutique);
 
       const { data: produits } = await db
         .from("produits")
