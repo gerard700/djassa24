@@ -157,6 +157,8 @@
         const name = params.get("store");
         const whatsapp = params.get("wa") || "";
         const productsText = params.get("products") || "";
+        const priceParam = params.get("price") || "0";
+        const priceValue = Number(priceParam) || 0;
         document.title = `${name} — Djassa24`;
         document.getElementById("store-name").textContent = name;
         vendeurData = { nom_boutique: name, whatsapp: whatsapp.replace(/[^\d]/g, '') };
@@ -165,7 +167,7 @@
           nom: productsText || 'Produits de la boutique',
           marque: name,
           description: 'Boutique en cours de création - Contactez sur WhatsApp pour commander',
-          prix: 0,
+          prix: priceValue,
           image_url: 'https://via.placeholder.com/400x300?text=Djassa24'
         }];
         populateBrands(allProducts);
