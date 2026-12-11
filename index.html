@@ -27,8 +27,14 @@
       </div>
 
       <div>
-        <label class="block text-sm font-medium mb-1">Ce que vous vendez</label>
-        <input id="shop-products" type="text" required placeholder="Ex. Chaussures, vêtements..."
+        <label class="block text-sm font-medium mb-1">Nom du produit</label>
+        <input id="shop-products" type="text" required placeholder="Ex. Chaussures"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">Prix du produit en FCFA</label>
+        <input id="shop-price" type="number" required placeholder="Ex. 12000"
           class="w-full border border-slate-300 rounded-lg px-3 py-2" />
       </div>
 
@@ -53,9 +59,10 @@
       const name = document.getElementById('shop-name').value.trim();
       const whatsapp = document.getElementById('shop-whatsapp').value.trim();
       const products = document.getElementById('shop-products').value.trim();
+      const price = document.getElementById('shop-price').value.trim();
 
-      if (!name || !whatsapp || !products) {
-        feedback.textContent = 'Merci de remplir tous les champs.';
+      if (!name || !whatsapp || !products || !price) {
+        feedback.textContent = 'Merci de remplir tous les champs, y compris le prix.';
         feedback.className = 'text-sm text-center text-red-600';
         return;
       }
@@ -67,7 +74,7 @@
       // On sauvegarde pour que boutique.html puisse retrouver les infos
       // même si la page se recharge
       try {
-        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, products }));
+        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, products, price }));
       } catch (_) {}
 
       // On essaie d'enregistrer sur l'API, mais on NE BLOQUE PAS si ça échoue
@@ -75,7 +82,7 @@
         await fetch('/api/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, whatsapp, products })
+          body: JSON.stringify({ name, whatsapp, products, price })
         });
       } catch (err) {
         console.log('API en panne, on continue quand même', err);
@@ -85,7 +92,7 @@
       feedback.className = 'text-sm text-center text-emerald-700';
       
       // On ouvre la boutique, c'est ça le plus important
-      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&products=${encodeURIComponent(products)}`;
+      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
     });
   </script>
 </body>
