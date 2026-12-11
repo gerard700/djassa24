@@ -63,7 +63,6 @@
       </div>
     </header>
 
-    <!-- AUTH SECTION -->
     <section id="auth-section" class="card">
       <div class="tabs">
         <button type="button" id="tab-register" class="tab-btn active">Créer ma boutique (7j gratuits)</button>
@@ -120,7 +119,6 @@
       <div id="auth-msg" class="msg"></div>
     </section>
 
-    <!-- DASHBOARD SECTION -->
     <section id="dashboard-section" class="hidden">
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -196,7 +194,6 @@
 
     const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
 
-    // Tabs
     const tabRegister = document.getElementById("tab-register");
     const tabLogin = document.getElementById("tab-login");
     const registerForm = document.getElementById("register-form");
@@ -219,7 +216,6 @@
       authMsg.textContent = "";
     });
 
-    // Register
     registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       authMsg.textContent = "Création de votre boutique en cours...";
@@ -262,7 +258,6 @@
       await loadSession();
     });
 
-    // Login
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       authMsg.textContent = "Connexion...";
@@ -303,7 +298,8 @@
 
       currentVendeur = vendeur;
       if (vendeur) {
-        const publicUrl = `${window.location.origin}/${vendeur.slug}`;
+        // CORRIGÉ : lien qui marche vraiment sur Vercel
+        const publicUrl = `${window.location.origin}/boutique.html?v=${vendeur.slug}`;
         document.getElementById("shop-title").textContent = vendeur.nom_boutique;
         document.getElementById("shop-wa").textContent = "+" + vendeur.whatsapp;
         document.getElementById("shop-public-link").textContent = publicUrl;
