@@ -48,7 +48,6 @@
   </style>
 </head>
 <body>
-  <!-- PAYWALL 14 JOURS -->
   <div id="paywall">
     <div style="max-width:480px; margin:40px auto; background:#1e293b; border:1px solid #334155; border-radius:16px; padding:28px;">
       <h2 style="font-size:28px; margin-bottom:8px;">Tes 14 jours gratuits sont finis</h2>
@@ -58,7 +57,6 @@
       <p style="font-size:13px; color:#94a3b8;">En attente de validation par Djassa24. Tu seras débloquée dans quelques minutes.</p>
     </div>
   </div>
-
   <div class="container">
     <header>
       <a class="brand" href="/">DJASSA24</a>
@@ -66,9 +64,7 @@
         <button class="secondary" id="logout-btn" type="button">Déconnexion</button>
       </div>
     </header>
-
     <div id="trialBanner"></div>
-
     <section id="auth-section" class="card">
       <div class="tabs">
         <button type="button" id="tab-register" class="tab-btn active">Créer ma boutique (14j gratuits)</button>
@@ -96,7 +92,6 @@
       </form>
       <div id="auth-msg" class="msg"></div>
     </section>
-
     <section id="dashboard-section" class="hidden">
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -118,13 +113,12 @@
           <a id="open-shop-btn" target="_blank" style="text-decoration:none;"><button type="button">Voir ma boutique</button></a>
         </div>
       </div>
-
       <div class="card">
         <h2>✏️ Mon profil boutique</h2>
         <p style="color:var(--muted); margin-top:-6px;">Ce que les clientes voient en haut de ta boutique.</p>
         <form id="profile-form">
           <div class="grid">
-            <div><label>Photo ou Logo (lien https://...)</label><input type="text" id="prof-photo" placeholder="Colle le lien de ta photo" /></div>
+            <div><label>Photo ou Logo - Choisis une photo</label><input type="file" id="prof-photo-file" accept="image/*" /><input type="text" id="prof-photo" placeholder="Ou colle le lien de ta photo" style="margin-top:8px;" /></div>
             <div><label>Ville *</label><input type="text" id="prof-ville" placeholder="Ex : Korhogo" /></div>
             <div><label>Quartier / Zone</label><input type="text" id="prof-quartier" placeholder="Ex : Soba, Cocody" /></div>
           </div>
@@ -150,7 +144,6 @@
           <div id="profile-msg" class="msg"></div>
         </form>
       </div>
-
       <div class="card">
         <h2>Ajouter un produit (multi-produits & multi-marques)</h2>
         <form id="product-form">
@@ -165,36 +158,40 @@
           <div id="prod-msg" class="msg"></div>
         </form>
       </div>
-
       <div class="card">
         <h2>Mes produits (<span id="prod-count">0</span>)</h2>
         <div id="products-container" class="product-list"></div>
       </div>
     </section>
   </div>
-
   <script>
     const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
     const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
+    const IMGBB_API_KEY = "a15dc06240e414a2b16084921e0a0a7e";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let currentUser = null;
     let currentVendeur = null;
     const cleanSlug = (str) => str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
     const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
+    async function uploadToImgBB(file){
+      const fd = new FormData();
+      fd.append("image", file);
+      const res = await fetch("https://api.imgbb.com/1/upload?key=" + IMGBB_API_KEY, { method: "POST", body: fd });
+      const json = await res.json();
+      if(!json.success) throw new Error("Erreur ImgBB");
+      return json.data.url;
+    }
     const tabRegister = document.getElementById("tab-register");
     const tabLogin = document.getElementById("tab-login");
     const registerForm = document.getElementById("register-form");
     const loginForm = document.getElementById("login-form");
     const authMsg = document.getElementById("auth-msg");
-
-    // --- ABONNEMENT 14 JOURS ---
     function checkAbonnement(vendeur){
       const banner = document.getElementById("trialBanner");
       const paywall = document.getElementById("paywall");
       const waBtn = document.getElementById("paywall-wa-btn");
       if(!vendeur) return;
       if(waBtn){
-        const nom = encodeURIComponent(vendeur.nom_boutique || "");
         waBtn.href = "https://wa.me/2250506213818?text=" + encodeURIComponent("Bonjour, je suis la boutique " + vendeur.nom_boutique + ", je viens de payer 5000F pour mon abonnement Djassa24, merci d'activer ma boutique");
       }
       if(vendeur.subscription_status === 'active'){ banner.style.display='none'; paywall.style.display='none'; return; }
@@ -214,7 +211,6 @@
         paywall.style.display='block';
       }
     }
-
     tabRegister.addEventListener("click", () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerForm.classList.remove("hidden"); loginForm.classList.add("hidden"); authMsg.textContent = ""; });
     tabLogin.addEventListener("click", () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginForm.classList.remove("hidden"); registerForm.classList.add("hidden"); authMsg.textContent = ""; });
     registerForm.addEventListener("submit", async (e) => {
@@ -288,7 +284,11 @@
       const msg = document.getElementById("profile-msg");
       const btn = document.getElementById("save-profile-btn");
       btn.disabled = true; msg.textContent = "Enregistrement...";
-      const photo = document.getElementById("prof-photo").value.trim();
+      let photo = document.getElementById("prof-photo").value.trim();
+      const fileInput = document.getElementById("prof-photo-file");
+      if (fileInput.files && fileInput.files[0]) {
+        try { msg.textContent = "Envoi de ta photo sur ImgBB..."; photo = await uploadToImgBB(fileInput.files[0]); } catch(err){ msg.textContent = "Erreur photo ImgBB"; btn.disabled = false; return; }
+      }
       const ville = document.getElementById("prof-ville").value.trim();
       const quartier = document.getElementById("prof-quartier").value.trim();
       const bio = document.getElementById("prof-bio").value.trim();
@@ -296,7 +296,7 @@
       const paiement = paiements.join(", ");
       const { error } = await db.from("vendeurs").update({ photo: photo || null, ville: ville || null, quartier: quartier || null, bio: bio || null, paiement: paiement || null }).eq("id", currentUser.id);
       btn.disabled = false;
-      if (error) { msg.textContent = "Erreur : " + error.message + " — Vérifie que les colonnes photo, ville, quartier, bio, paiement existent dans Supabase."; return; }
+      if (error) { msg.textContent = "Erreur : " + error.message; return; }
       msg.textContent = "✅ Profil enregistré ! Va voir ta boutique, photo + ville + bio + paiements sont à jour.";
       await loadSession();
     });
@@ -333,13 +333,7 @@
       const fileInput = document.getElementById("prod-image");
       let imageUrl = null;
       if (fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        const ext = file.name.split(".").pop() || "jpg";
-        const path = `${currentUser.id}/${Date.now()}.${ext}`;
-        const { error: upErr } = await db.storage.from("produits-images").upload(path, file);
-        if (upErr) { prodMsg.textContent = "Erreur upload image : " + upErr.message; btn.disabled = false; return; }
-        const { data: pub } = db.storage.from("produits-images").getPublicUrl(path);
-        imageUrl = pub.publicUrl;
+        try { prodMsg.textContent = "Envoi de la photo sur ImgBB..."; imageUrl = await uploadToImgBB(fileInput.files[0]); } catch(err){ prodMsg.textContent = "Erreur upload image ImgBB"; btn.disabled = false; return; }
       }
       const { error: insErr } = await db.from("produits").insert([{ vendeur_id: currentUser.id, nom, marque: marque || null, prix, description: description || null, image_url: imageUrl, disponible: true }]);
       btn.disabled = false;
