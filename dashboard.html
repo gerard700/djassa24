@@ -48,6 +48,7 @@
   </style>
 </head>
 <body>
+  <!-- PAYWALL 14 JOURS -->
   <div id="paywall">
     <div style="max-width:480px; margin:40px auto; background:#1e293b; border:1px solid #334155; border-radius:16px; padding:28px;">
       <h2 style="font-size:28px; margin-bottom:8px;">Tes 14 jours gratuits sont finis</h2>
@@ -57,6 +58,7 @@
       <p style="font-size:13px; color:#94a3b8;">En attente de validation par Djassa24. Tu seras débloquée dans quelques minutes.</p>
     </div>
   </div>
+
   <div class="container">
     <header>
       <a class="brand" href="/">DJASSA24</a>
@@ -64,7 +66,9 @@
         <button class="secondary" id="logout-btn" type="button">Déconnexion</button>
       </div>
     </header>
+
     <div id="trialBanner"></div>
+
     <section id="auth-section" class="card">
       <div class="tabs">
         <button type="button" id="tab-register" class="tab-btn active">Créer ma boutique (14j gratuits)</button>
@@ -72,26 +76,29 @@
       </div>
       <form id="register-form">
         <h2>Ouvrir ma boutique en ligne</h2>
-        <p style="color:var(--muted); margin-top:-6px;">Essai gratuit de 14 jours, puis <strong>5 000 FCFA / mois</strong>.</p>
+        <p style="color:var(--muted); margin-top:-6px;">Essai gratuit de 14 jours, puis <strong>5 000 FCFA / mois</strong>. Pas d'email, juste ton WhatsApp.</p>
         <div class="grid">
           <div><label>Nom de la boutique *</label><input type="text" id="reg-nom" placeholder="Ex : Dama Mode" required /></div>
           <div><label>Lien court souhaité *</label><input type="text" id="reg-slug" placeholder="Ex : dama-mode" required /></div>
           <div><label>Numéro WhatsApp (avec indicatif) *</label><input type="text" id="reg-whatsapp" placeholder="Ex : 2250700000000" required /></div>
-          <div><label>Email *</label><input type="email" id="reg-email" placeholder="vendeur@exemple.com" required /></div>
           <div><label>Mot de passe (min. 6 caractères) *</label><input type="password" id="reg-password" minlength="6" required /></div>
         </div>
+        <div style="margin-top:12px;"><label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="reg-remember" checked style="width:auto;"> Rester connectée sur ce téléphone</label></div>
         <div style="margin-top:16px;"><button type="submit">Créer ma boutique</button></div>
       </form>
       <form id="login-form" class="hidden">
         <h2>Connexion à mon espace vendeur</h2>
+        <p style="color:var(--muted); margin-top:-6px;">Juste ton WhatsApp + ton mot de passe. Pas d'email.</p>
         <div class="grid">
-          <div><label>Email</label><input type="email" id="login-email" required /></div>
+          <div><label>Numéro WhatsApp *</label><input type="text" id="login-whatsapp" placeholder="Ex : 2250700000000" required /></div>
           <div><label>Mot de passe</label><input type="password" id="login-password" required /></div>
         </div>
+        <div style="margin-top:12px;"><label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="login-remember" checked style="width:auto;"> Rester connectée sur ce téléphone</label></div>
         <div style="margin-top:16px;"><button type="submit">Se connecter</button></div>
       </form>
       <div id="auth-msg" class="msg"></div>
     </section>
+
     <section id="dashboard-section" class="hidden">
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -113,6 +120,7 @@
           <a id="open-shop-btn" target="_blank" style="text-decoration:none;"><button type="button">Voir ma boutique</button></a>
         </div>
       </div>
+
       <div class="card">
         <h2>✏️ Mon profil boutique</h2>
         <p style="color:var(--muted); margin-top:-6px;">Ce que les clientes voient en haut de ta boutique.</p>
@@ -144,6 +152,7 @@
           <div id="profile-msg" class="msg"></div>
         </form>
       </div>
+
       <div class="card">
         <h2>Ajouter un produit (multi-produits & multi-marques)</h2>
         <form id="product-form">
@@ -158,21 +167,24 @@
           <div id="prod-msg" class="msg"></div>
         </form>
       </div>
+
       <div class="card">
         <h2>Mes produits (<span id="prod-count">0</span>)</h2>
         <div id="products-container" class="product-list"></div>
       </div>
     </section>
   </div>
+
   <script>
     const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
     const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
     const IMGBB_API_KEY = "a15dc06240e414a2b16084921e0a0a7e";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     let currentUser = null;
     let currentVendeur = null;
     const cleanSlug = (str) => str.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
     const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
+    const makeFakeEmail = (whatsapp) => whatsapp.replace(/\D/g, "") + "@djassa24.com";
     async function uploadToImgBB(file){
       const fd = new FormData();
       fd.append("image", file);
@@ -186,6 +198,8 @@
     const registerForm = document.getElementById("register-form");
     const loginForm = document.getElementById("login-form");
     const authMsg = document.getElementById("auth-msg");
+
+    // --- ABONNEMENT 14 JOURS ---
     function checkAbonnement(vendeur){
       const banner = document.getElementById("trialBanner");
       const paywall = document.getElementById("paywall");
@@ -211,6 +225,7 @@
         paywall.style.display='block';
       }
     }
+
     tabRegister.addEventListener("click", () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerForm.classList.remove("hidden"); loginForm.classList.add("hidden"); authMsg.textContent = ""; });
     tabLogin.addEventListener("click", () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginForm.classList.remove("hidden"); registerForm.classList.add("hidden"); authMsg.textContent = ""; });
     registerForm.addEventListener("submit", async (e) => {
@@ -219,33 +234,37 @@
       const nom = document.getElementById("reg-nom").value.trim();
       const slug = cleanSlug(document.getElementById("reg-slug").value || nom);
       const whatsapp = document.getElementById("reg-whatsapp").value.replace(/\D/g, "");
-      const email = document.getElementById("reg-email").value.trim();
       const password = document.getElementById("reg-password").value;
       if (!slug || whatsapp.length < 8) { authMsg.textContent = "Vérifiez le lien de boutique et le numéro WhatsApp (avec indicatif)."; return; }
+      const email = makeFakeEmail(whatsapp);
       const { data, error } = await db.auth.signUp({ email, password });
       if (error) { authMsg.textContent = "Erreur inscription : " + error.message; return; }
       const userId = data.user?.id;
       if (!userId) { authMsg.textContent = "Vérifiez votre boîte mail pour confirmer votre compte, puis connectez-vous."; return; }
       const { error: vErr } = await db.from("vendeurs").insert([{ id: userId, nom_boutique: nom, slug, whatsapp, plan: "essai_14_jours", subscription_status: "trial" }]);
       if (vErr) { authMsg.textContent = "Erreur profil boutique (lien peut-être déjà pris) : " + vErr.message; return; }
+      try { localStorage.setItem("djassa24_whatsapp", whatsapp); localStorage.setItem("djassa24_slug", slug); } catch(_){}
       await loadSession();
     });
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       authMsg.textContent = "Connexion...";
-      const email = document.getElementById("login-email").value.trim();
+      const whatsapp = document.getElementById("login-whatsapp").value.replace(/\D/g, "");
       const password = document.getElementById("login-password").value;
+      const email = makeFakeEmail(whatsapp);
       const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) { authMsg.textContent = "Erreur connexion : " + error.message; return; }
+      if (error) { authMsg.textContent = "Erreur connexion : Vérifie ton WhatsApp et ton mot de passe."; return; }
+      try { localStorage.setItem("djassa24_whatsapp", whatsapp); } catch(_){}
       await loadSession();
     });
-    document.getElementById("logout-btn").addEventListener("click", async () => { await db.auth.signOut(); location.reload(); });
+    document.getElementById("logout-btn").addEventListener("click", async () => { await db.auth.signOut(); try { localStorage.removeItem("djassa24_whatsapp"); } catch(_){} location.reload(); });
     async function loadSession() {
       const { data: { session } } = await db.auth.getSession();
       if (!session?.user) {
         document.getElementById("auth-section").classList.remove("hidden");
         document.getElementById("dashboard-section").classList.add("hidden");
         document.getElementById("user-bar").classList.add("hidden");
+        try { const savedWa = localStorage.getItem("djassa24_whatsapp"); if(savedWa) document.getElementById("login-whatsapp").value = savedWa; } catch(_){}
         return;
       }
       currentUser = session.user;
