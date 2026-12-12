@@ -43,9 +43,22 @@
     .pay-grid label { display: flex; align-items: center; gap: 6px; background: var(--card-2); border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px; font-size: 0.85rem; color: var(--text); margin: 0; }
     .pay-grid input { width: auto; }
     .avatar-preview { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; }
+    #trialBanner { display:none; background:#f59e0b; color:#111; padding:12px 16px; border-radius:12px; text-align:center; font-weight:700; margin-bottom:16px; }
+    #paywall { display:none; position:fixed; inset:0; background:#0f172a; z-index:9999; color:white; padding:30px 20px; text-align:center; overflow:auto; }
   </style>
 </head>
 <body>
+  <!-- PAYWALL 14 JOURS -->
+  <div id="paywall">
+    <div style="max-width:480px; margin:40px auto; background:#1e293b; border:1px solid #334155; border-radius:16px; padding:28px;">
+      <h2 style="font-size:28px; margin-bottom:8px;">Tes 14 jours gratuits sont finis</h2>
+      <p>Pour continuer à vendre, c'est <b style="color:#f97316;">5000F / mois</b></p>
+      <p style="color:#94a3b8; font-size:0.95rem;">1. Envoie 5000F sur Wave au <b style="color:white;">0506213818 - Djassa24</b><br>Ou Orange Money au même numéro<br>2. Clique sur "J'ai payé" ci-dessous</p>
+      <a id="paywall-wa-btn" href="#" target="_blank" style="display:block; background:#22c55e; color:white; padding:16px; border-radius:12px; font-weight:800; text-decoration:none; margin:20px 0;">J'AI PAYÉ SUR WAVE - 5000F</a>
+      <p style="font-size:13px; color:#94a3b8;">En attente de validation par Djassa24. Tu seras débloquée dans quelques minutes.</p>
+    </div>
+  </div>
+
   <div class="container">
     <header>
       <a class="brand" href="/">DJASSA24</a>
@@ -54,14 +67,16 @@
       </div>
     </header>
 
+    <div id="trialBanner"></div>
+
     <section id="auth-section" class="card">
       <div class="tabs">
-        <button type="button" id="tab-register" class="tab-btn active">Créer ma boutique (7j gratuits)</button>
+        <button type="button" id="tab-register" class="tab-btn active">Créer ma boutique (14j gratuits)</button>
         <button type="button" id="tab-login" class="tab-btn">Connexion vendeur</button>
       </div>
       <form id="register-form">
         <h2>Ouvrir ma boutique en ligne</h2>
-        <p style="color:var(--muted); margin-top:-6px;">Essai gratuit de 7 jours, puis <strong>5 000 FCFA / mois</strong>.</p>
+        <p style="color:var(--muted); margin-top:-6px;">Essai gratuit de 14 jours, puis <strong>5 000 FCFA / mois</strong>.</p>
         <div class="grid">
           <div><label>Nom de la boutique *</label><input type="text" id="reg-nom" placeholder="Ex : Dama Mode" required /></div>
           <div><label>Lien court souhaité *</label><input type="text" id="reg-slug" placeholder="Ex : dama-mode" required /></div>
@@ -89,7 +104,7 @@
             <div id="dash-avatar" class="avatar-preview">D</div>
             <div>
               <h1 id="shop-title" style="margin-bottom:4px;">Ma Boutique</h1>
-              <span class="badge" id="shop-plan">Essai 7 jours actif • 5 000 FCFA/mois ensuite</span>
+              <span class="badge" id="shop-plan">Essai 14 jours actif • 5 000 FCFA/mois ensuite</span>
               <div id="shop-ville-line" style="color:var(--muted); font-size:0.9rem; margin-top:4px;"></div>
             </div>
           </div>
@@ -171,6 +186,35 @@
     const registerForm = document.getElementById("register-form");
     const loginForm = document.getElementById("login-form");
     const authMsg = document.getElementById("auth-msg");
+
+    // --- ABONNEMENT 14 JOURS ---
+    function checkAbonnement(vendeur){
+      const banner = document.getElementById("trialBanner");
+      const paywall = document.getElementById("paywall");
+      const waBtn = document.getElementById("paywall-wa-btn");
+      if(!vendeur) return;
+      if(waBtn){
+        const nom = encodeURIComponent(vendeur.nom_boutique || "");
+        waBtn.href = "https://wa.me/2250506213818?text=" + encodeURIComponent("Bonjour, je suis la boutique " + vendeur.nom_boutique + ", je viens de payer 5000F pour mon abonnement Djassa24, merci d'activer ma boutique");
+      }
+      if(vendeur.subscription_status === 'active'){ banner.style.display='none'; paywall.style.display='none'; return; }
+      if(!vendeur.trial_ends_at){ banner.style.display='block'; banner.textContent = "Il te reste 14 jours gratuits - Abonnement 5000F / mois après"; return; }
+      const fin = new Date(vendeur.trial_ends_at);
+      const now = new Date();
+      const joursRestants = Math.ceil((fin - now) / (1000*60*60*24));
+      const badge = document.getElementById("shop-plan");
+      if(joursRestants > 0){
+        banner.style.display='block';
+        banner.textContent = "Il te reste " + joursRestants + " jours gratuits - Abonnement 5000F / mois après";
+        if(badge) badge.textContent = "Essai 14 jours actif - Il reste " + joursRestants + " jours • 5 000 FCFA/mois ensuite";
+        paywall.style.display='none';
+      } else {
+        banner.style.display='none';
+        if(badge) badge.textContent = "Essai terminé - 5 000 FCFA / mois pour continuer";
+        paywall.style.display='block';
+      }
+    }
+
     tabRegister.addEventListener("click", () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerForm.classList.remove("hidden"); loginForm.classList.add("hidden"); authMsg.textContent = ""; });
     tabLogin.addEventListener("click", () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginForm.classList.remove("hidden"); registerForm.classList.add("hidden"); authMsg.textContent = ""; });
     registerForm.addEventListener("submit", async (e) => {
@@ -186,7 +230,7 @@
       if (error) { authMsg.textContent = "Erreur inscription : " + error.message; return; }
       const userId = data.user?.id;
       if (!userId) { authMsg.textContent = "Vérifiez votre boîte mail pour confirmer votre compte, puis connectez-vous."; return; }
-      const { error: vErr } = await db.from("vendeurs").insert([{ id: userId, nom_boutique: nom, slug, whatsapp, plan: "essai_7_jours" }]);
+      const { error: vErr } = await db.from("vendeurs").insert([{ id: userId, nom_boutique: nom, slug, whatsapp, plan: "essai_14_jours", subscription_status: "trial" }]);
       if (vErr) { authMsg.textContent = "Erreur profil boutique (lien peut-être déjà pris) : " + vErr.message; return; }
       await loadSession();
     });
@@ -215,6 +259,7 @@
       const { data: vendeur } = await db.from("vendeurs").select("*").eq("id", currentUser.id).single();
       currentVendeur = vendeur;
       if (vendeur) {
+        checkAbonnement(vendeur);
         const publicUrl = `${window.location.origin}/boutique.html?v=${vendeur.slug}`;
         document.getElementById("shop-title").textContent = vendeur.nom_boutique;
         document.getElementById("shop-wa").textContent = "+" + vendeur.whatsapp;
