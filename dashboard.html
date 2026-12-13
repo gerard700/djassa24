@@ -167,7 +167,7 @@
     </section>
   </div>
   <script>
-    const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
+    const SUPABASE_URL = "https://xbottljgciefneasygic.supabase.co";
     const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
     const IMGBB_API_KEY = "a15dc06240e414a2b16084921e0a0a7e";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
@@ -229,7 +229,6 @@
       if (error) { authMsg.textContent = "Erreur inscription : " + error.message; return; }
       const userId = data.user?.id;
       if (!userId) { authMsg.textContent = "Vérifiez votre boîte mail pour confirmer votre compte, puis connectez-vous."; return; }
-      // CORRIGE : on envoie les memes champs que api/signup.js et boutique.html
       const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
       const { error: vErr } = await db.from("vendeurs").insert([{ id: userId, nom_boutique: nom, slug: slug, lien_boutique: slug, whatsapp: whatsapp, email: email, plan: "essai_14_jours", subscription_status: "trial", trial_ends_at: trialEndsAt }]);
       if (vErr) { authMsg.textContent = "Erreur profil boutique (lien peut-être déjà pris) : " + vErr.message; return; }
