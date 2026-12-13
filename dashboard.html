@@ -48,7 +48,6 @@
   </style>
 </head>
 <body>
-  <!-- PAYWALL 14 JOURS -->
   <div id="paywall">
     <div style="max-width:480px; margin:40px auto; background:#1e293b; border:1px solid #334155; border-radius:16px; padding:28px;">
       <h2 style="font-size:28px; margin-bottom:8px;">Tes 14 jours gratuits sont finis</h2>
@@ -58,7 +57,6 @@
       <p style="font-size:13px; color:#94a3b8;">En attente de validation par Djassa24. Tu seras débloquée dans quelques minutes.</p>
     </div>
   </div>
-
   <div class="container">
     <header>
       <a class="brand" href="/">DJASSA24</a>
@@ -66,9 +64,7 @@
         <button class="secondary" id="logout-btn" type="button">Déconnexion</button>
       </div>
     </header>
-
     <div id="trialBanner"></div>
-
     <section id="auth-section" class="card">
       <div class="tabs">
         <button type="button" id="tab-register" class="tab-btn active">Créer ma boutique (14j gratuits)</button>
@@ -98,7 +94,6 @@
       </form>
       <div id="auth-msg" class="msg"></div>
     </section>
-
     <section id="dashboard-section" class="hidden">
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -120,7 +115,6 @@
           <a id="open-shop-btn" target="_blank" style="text-decoration:none;"><button type="button">Voir ma boutique</button></a>
         </div>
       </div>
-
       <div class="card">
         <h2>✏️ Mon profil boutique</h2>
         <p style="color:var(--muted); margin-top:-6px;">Ce que les clientes voient en haut de ta boutique.</p>
@@ -152,7 +146,6 @@
           <div id="profile-msg" class="msg"></div>
         </form>
       </div>
-
       <div class="card">
         <h2>Ajouter un produit (multi-produits & multi-marques)</h2>
         <form id="product-form">
@@ -167,14 +160,12 @@
           <div id="prod-msg" class="msg"></div>
         </form>
       </div>
-
       <div class="card">
         <h2>Mes produits (<span id="prod-count">0</span>)</h2>
         <div id="products-container" class="product-list"></div>
       </div>
     </section>
   </div>
-
   <script>
     const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
     const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
@@ -198,8 +189,6 @@
     const registerForm = document.getElementById("register-form");
     const loginForm = document.getElementById("login-form");
     const authMsg = document.getElementById("auth-msg");
-
-    // --- ABONNEMENT 14 JOURS ---
     function checkAbonnement(vendeur){
       const banner = document.getElementById("trialBanner");
       const paywall = document.getElementById("paywall");
@@ -225,7 +214,6 @@
         paywall.style.display='block';
       }
     }
-
     tabRegister.addEventListener("click", () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerForm.classList.remove("hidden"); loginForm.classList.add("hidden"); authMsg.textContent = ""; });
     tabLogin.addEventListener("click", () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginForm.classList.remove("hidden"); registerForm.classList.add("hidden"); authMsg.textContent = ""; });
     registerForm.addEventListener("submit", async (e) => {
@@ -241,7 +229,9 @@
       if (error) { authMsg.textContent = "Erreur inscription : " + error.message; return; }
       const userId = data.user?.id;
       if (!userId) { authMsg.textContent = "Vérifiez votre boîte mail pour confirmer votre compte, puis connectez-vous."; return; }
-      const { error: vErr } = await db.from("vendeurs").insert([{ id: userId, nom_boutique: nom, slug, whatsapp, plan: "essai_14_jours", subscription_status: "trial" }]);
+      // CORRIGE : on envoie les memes champs que api/signup.js et boutique.html
+      const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+      const { error: vErr } = await db.from("vendeurs").insert([{ id: userId, nom_boutique: nom, slug: slug, lien_boutique: slug, whatsapp: whatsapp, email: email, plan: "essai_14_jours", subscription_status: "trial", trial_ends_at: trialEndsAt }]);
       if (vErr) { authMsg.textContent = "Erreur profil boutique (lien peut-être déjà pris) : " + vErr.message; return; }
       try { localStorage.setItem("djassa24_whatsapp", whatsapp); localStorage.setItem("djassa24_slug", slug); } catch(_){}
       await loadSession();
@@ -275,7 +265,8 @@
       currentVendeur = vendeur;
       if (vendeur) {
         checkAbonnement(vendeur);
-        const publicUrl = `${window.location.origin}/boutique.html?v=${vendeur.slug}`;
+        const lienPublic = vendeur.lien_boutique || vendeur.slug;
+        const publicUrl = `${window.location.origin}/boutique.html?v=${lienPublic}`;
         document.getElementById("shop-title").textContent = vendeur.nom_boutique;
         document.getElementById("shop-wa").textContent = "+" + vendeur.whatsapp;
         document.getElementById("shop-public-link").textContent = publicUrl;
