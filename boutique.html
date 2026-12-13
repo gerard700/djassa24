@@ -110,7 +110,7 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
+    const SUPABASE_URL = "https://xbottljgciefneasygic.supabase.co";
     const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let vendeurData = null;
@@ -178,7 +178,6 @@
         catalogEl.innerHTML = "<p>Indiquez un lien de boutique valide, par exemple <code>djassa24.com/nom-boutique</code>.</p>";
         return;
       }
-      // CORRIGE : on cherche d'abord par lien_boutique, puis par slug (les 2 sont pareils dans dashboard.html)
       let vendeur = null;
       const res1 = await db.from("vendeurs").select("*").eq("lien_boutique", slug).maybeSingle();
       if (res1.data) vendeur = res1.data;
@@ -191,7 +190,6 @@
         catalogEl.innerHTML = "<p>Aucune boutique active trouvée pour ce lien.</p>";
         return;
       }
-      // CORRIGE : si essai fini et pas payé, boutique en pause (meme regle que dashboard.html)
       if (vendeur.subscription_status !== 'active' && vendeur.trial_ends_at) {
         const fin = new Date(vendeur.trial_ends_at);
         if (new Date() > fin) {
