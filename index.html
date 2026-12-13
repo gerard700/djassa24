@@ -11,161 +11,28 @@
     <div class="flex justify-center mb-4">
       <img src="logo.png" alt="Djassa24" style="height:70px; width:auto;" />
     </div>
-    <h1 class="text-2xl font-bold text-center mb-2">Ouvrez votre boutique maintenant</h1>
-    <p class="text-sm text-slate-600 text-center mb-6">
-      Activez vos 7 jours d'essai gratuit sur WhatsApp.
+    <h1 class="text-2xl font-bold text-center mb-2">Ouvrez votre boutique en ligne</h1>
+    <p class="text-sm text-slate-600 text-center mb-4">
+      <b>14 jours gratuits</b>, puis <b>5 000 FCFA / mois</b>.<br>
+      Pas d'email, juste ton WhatsApp + un mot de passe.
     </p>
-
-    <form id="signup-form" class="space-y-4" onsubmit="return false;">
-      <div>
-        <label class="block text-sm font-medium mb-1">Nom de votre boutique</label>
-        <input id="shop-name" type="text" required placeholder="Ex. Dama Shop"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium mb-1">Votre numéro WhatsApp (avec indicatif)</label>
-        <input id="shop-whatsapp" type="tel" required placeholder="Ex. +2250506213818"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium mb-1">Photo ou Logo de ta boutique (optionnel)</label>
-        <input id="shop-photo" type="text" placeholder="Colle le lien de ta photo - Ex. https://..."
-          class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-        <p class="text-xs text-slate-500 mt-1">Si tu n'as pas de photo, on mettra la lettre de ta boutique. Ex : D pour Dama Shop.</p>
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium mb-1">Bio / Description de ta boutique (optionnel)</label>
-        <textarea id="shop-bio" rows="2" placeholder="Ex. Je vends des chaussures pour femmes à Korhogo, livraison rapide, qualité garantie."
-          class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
-        <p class="text-xs text-slate-500 mt-1">2 phrases qui donnent confiance aux clientes.</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-sm font-medium mb-1">Ville</label>
-          <input id="shop-ville" type="text" required placeholder="Ex. Korhogo"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Quartier / Zone</label>
-          <input id="shop-quartier" type="text" placeholder="Ex. Soba, Cocody"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-        </div>
-      </div>
-      <p class="text-xs text-slate-500 -mt-2">Ex : Korhogo - Soba, Abidjan - Yopougon, Ouaga - Gounghin</p>
-
-      <div>
-        <label class="block text-sm font-medium mb-1">Moyens de paiement acceptés (optionnel)</label>
-        <div class="space-y-1 text-sm max-h-[180px] overflow-y-auto border border-slate-200 rounded-lg p-3">
-          <p class="text-xs font-bold text-slate-500">AFRIQUE DE L'OUEST</p>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-especes" checked> Espèces à la livraison</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-wave"> Wave - CI, Sénégal, Mali, Burkina, Bénin</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-orange"> Orange Money - CI, Sénégal, Mali, Burkina, Guinée, Niger</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mtn"> MTN MoMo - CI, Bénin, Guinée, Cameroun, Ghana</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-moov"> Moov Money - CI, Bénin, Togo, Niger, Mali</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-airtel"> Airtel Money - Burkina, Niger, Tchad, Congo, Madagascar</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-free"> Free Money - Sénégal</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-emoney"> E-Money - Sénégal</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-flooz"> Flooz / TMoney - Togo, Bénin</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-celtiis"> Celtiis Cash - Bénin</label>
-          <p class="text-xs font-bold text-slate-500 pt-2">AFRIQUE CENTRALE / EST</p>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mpesa"> M-Pesa - Kenya, Tanzanie, RDC, Mozambique</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-mtn-centre"> MTN MoMo - Cameroun, Congo, Rwanda, Ouganda</label>
-          <p class="text-xs font-bold text-slate-500 pt-2">AUTRES</p>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-virement"> Virement bancaire</label>
-          <label class="flex items-center gap-2"><input type="checkbox" id="pay-carte"> Carte bancaire</label>
-        </div>
-        <p class="text-xs text-slate-500 mt-1">On n'affiche pas ton numéro, juste le nom. Tu donneras ton numéro en privé sur WhatsApp.</p>
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium mb-1">Nom du produit</label>
-        <input id="shop-products" type="text" required placeholder="Ex. Chaussures"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium mb-1">Prix du produit en FCFA</label>
-        <input id="shop-price" type="number" required placeholder="Ex. 12000"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-      </div>
-
-      <button id="submit-btn" type="submit"
-        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg">
-        Activer mes 7 jours gratuits sur WhatsApp
-      </button>
-
-      <p id="form-feedback" class="text-sm text-center min-h-[20px]"></p>
-    </form>
+    <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-4 text-sm space-y-2">
+      <p>✅ Ta boutique avec ton lien : <b>djassa24.com/ta-boutique</b></p>
+      <p>✅ Tes produits illimités, multi-marques</p>
+      <p>✅ Tes clientes commandent direct sur ton WhatsApp</p>
+      <p>✅ Assistant IA qui répond à tes clientes</p>
+      <p>✅ Paiements : Wave, Orange Money, MTN MoMo, Espèces...</p>
+    </div>
+    <a href="dashboard.html" class="block w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-lg text-center">
+      Créer ma boutique - 14 jours gratuits
+    </a>
+    <a href="dashboard.html" class="block w-full mt-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 rounded-lg text-center">
+      Déjà vendeuse ? Se connecter
+    </a>
+    <p class="text-xs text-slate-500 text-center mt-4">
+      Ex : Korhogo, Abidjan, Bouaké, Ouaga, Dakar, Bamako...<br>
+      Besoin d'aide ? WhatsApp Djassa24 : 0506213818
+    </p>
   </div>
-
-  <script>
-    const form = document.getElementById('signup-form');
-    const btn = document.getElementById('submit-btn');
-    const feedback = document.getElementById('form-feedback');
-
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const name = document.getElementById('shop-name').value.trim();
-      const whatsapp = document.getElementById('shop-whatsapp').value.trim();
-      const photo = document.getElementById('shop-photo').value.trim();
-      const bio = document.getElementById('shop-bio').value.trim();
-      const ville = document.getElementById('shop-ville').value.trim();
-      const quartier = document.getElementById('shop-quartier').value.trim();
-      const products = document.getElementById('shop-products').value.trim();
-      const price = document.getElementById('shop-price').value.trim();
-
-      const paiements = [];
-      if (document.getElementById('pay-especes').checked) paiements.push("Espèces à la livraison");
-      if (document.getElementById('pay-wave').checked) paiements.push("Wave");
-      if (document.getElementById('pay-orange').checked) paiements.push("Orange Money");
-      if (document.getElementById('pay-mtn').checked) paiements.push("MTN MoMo");
-      if (document.getElementById('pay-moov').checked) paiements.push("Moov Money");
-      if (document.getElementById('pay-airtel').checked) paiements.push("Airtel Money");
-      if (document.getElementById('pay-free').checked) paiements.push("Free Money");
-      if (document.getElementById('pay-emoney').checked) paiements.push("E-Money");
-      if (document.getElementById('pay-flooz').checked) paiements.push("Flooz / TMoney");
-      if (document.getElementById('pay-celtiis').checked) paiements.push("Celtiis Cash");
-      if (document.getElementById('pay-mpesa').checked) paiements.push("M-Pesa");
-      if (document.getElementById('pay-mtn-centre').checked) paiements.push("MTN MoMo (Centre/Est)");
-      if (document.getElementById('pay-virement').checked) paiements.push("Virement bancaire");
-      if (document.getElementById('pay-carte').checked) paiements.push("Carte bancaire");
-      const paiement = paiements.join(", ");
-
-      if (!name || !whatsapp || !ville || !products || !price) {
-        feedback.textContent = 'Merci de remplir tous les champs, y compris la ville et le prix.';
-        feedback.className = 'text-sm text-center text-red-600';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Activation en cours...';
-      feedback.textContent = '';
-      
-      try {
-        localStorage.setItem('djassa_shop', JSON.stringify({ name, whatsapp, photo, bio, ville, quartier, paiement, products, price }));
-      } catch (_) {}
-
-      try {
-        await fetch('/api/signup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, whatsapp, photo, bio, ville, quartier, paiement, products, price })
-        });
-      } catch (err) {
-        console.log('API en panne, on continue quand même', err);
-      }
-
-      feedback.textContent = 'Boutique créée ! Ouverture de votre boutique...';
-      feedback.className = 'text-sm text-center text-emerald-700';
-      
-      window.location.href = `boutique.html?store=${encodeURIComponent(name)}&wa=${encodeURIComponent(whatsapp)}&photo=${encodeURIComponent(photo)}&bio=${encodeURIComponent(bio)}&ville=${encodeURIComponent(ville)}&quartier=${encodeURIComponent(quartier)}&paiement=${encodeURIComponent(paiement)}&products=${encodeURIComponent(products)}&price=${encodeURIComponent(price)}`;
-    });
-  </script>
 </body>
 </html>
