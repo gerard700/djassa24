@@ -6,17 +6,7 @@
   <title>Boutique — Djassa24</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --wa: #22c55e;
-      --border: #334155;
-    }
+    :root { --bg: #0f172a; --card: #1e293b; --card-2: #0b1220; --text: #f8fafc; --muted: #94a3b8; --accent: #f97316; --accent-hover: #ea580c; --wa: #22c55e; --border: #334155; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
     .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
@@ -34,10 +24,7 @@
     .pay-badge.orange { border-color: #f97316; }
     .pay-badge.mtn { border-color: #facc15; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    input, select {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 0.95rem;
-    }
+    input, select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.95rem; }
     input { flex: 1; min-width: 200px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
@@ -47,30 +34,16 @@
     .title { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
     .desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
     .price { font-size: 1.1rem; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
-    button {
-      background: var(--accent); color: #fff; border: 0; padding: 10px 14px;
-      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
-    }
+    button { background: var(--accent); color: #fff; border: 0; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
     button:hover { background: var(--accent-hover); }
     .wa-btn { background: var(--wa); color: #052e16; }
     .wa-btn:hover { background: #16a34a; color: #fff; }
-    .cart-bar {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #0b1220; border-top: 1px solid var(--border);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 30;
-    }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #0b1220; border-top: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 30; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 480px; width: 100%; padding: 20px; max-height: 85vh; overflow-y: auto; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
-    .ai-fab {
-      position: fixed; right: 16px; bottom: 72px; z-index: 40;
-      background: #2563eb; color: #fff; border-radius: 999px; padding: 12px 16px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    }
+    .ai-fab { position: fixed; right: 16px; bottom: 72px; z-index: 40; background: #2563eb; color: #fff; border-radius: 999px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
     .chat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; height: 260px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
     .bubble { padding: 8px 12px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; }
     .bubble.ai { background: #1e293b; align-self: flex-start; border: 1px solid var(--border); }
@@ -90,33 +63,22 @@
       </div>
       <img src="logo.png" alt="Djassa24" style="height:42px; width:auto; background:#fff; border-radius:10px; padding:4px;" />
     </header>
-
     <div id="store-bio" class="store-bio" style="display:none;"></div>
-
     <div id="payment-wrap" class="pay-wrap" style="display:none;">
       <span class="pay-label">💳 Paiements acceptés :</span>
       <span id="payment-badges" style="display:flex; flex-wrap:wrap; gap:6px;"></span>
     </div>
-
     <div class="toolbar">
       <input type="text" id="search-input" placeholder="Rechercher un produit, une marque..." />
-      <select id="brand-filter">
-        <option value="">Toutes les marques</option>
-      </select>
+      <select id="brand-filter"><option value="">Toutes les marques</option></select>
     </div>
-
     <div id="catalog" class="grid"></div>
   </div>
-
   <button type="button" class="ai-fab" id="open-ai-btn">Assistant IA</button>
-
   <div class="cart-bar">
-    <div>
-      <strong id="cart-summary">Panier : 0 article (0 FCFA)</strong>
-    </div>
+    <div><strong id="cart-summary">Panier : 0 article (0 FCFA)</strong></div>
     <button type="button" class="wa-btn" id="open-cart-btn">Commander sur WhatsApp</button>
   </div>
-
   <div class="modal-backdrop" id="cart-modal">
     <div class="modal">
       <h3>Votre panier</h3>
@@ -132,7 +94,6 @@
       </div>
     </div>
   </div>
-
   <div class="modal-backdrop" id="ai-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -148,12 +109,10 @@
       </form>
     </div>
   </div>
-
   <script>
     const SUPABASE_URL = "https://xbottljgclefneasygic.supabase.co";
     const SUPABASE_KEY = "sb_publishable_McLJyo5Rxs63cSJci6lGlg_bPbRWVuZ";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
     let vendeurData = null;
     let allProducts = [];
     let cart = [];
@@ -161,9 +120,7 @@
     let currentVille = "";
     let currentQuartier = "";
     let currentBio = "";
-
     const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
-
     function getSlugFromUrl() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("v")) return params.get("v").toLowerCase().trim();
@@ -172,21 +129,15 @@
       if (!parts[0] || parts[0] === 'boutique.html') return "";
       return parts[0].toLowerCase().trim();
     }
-
     function updateSellerAvatar(photo, name) {
       const el = document.getElementById("seller-avatar");
       if (!el) return;
       const letter = (name || "D").trim().charAt(0).toUpperCase();
-      if (photo) {
-        el.innerHTML = `<img src="${photo}" alt="${name}" onerror="this.parentElement.textContent='${letter}'" />`;
-      } else {
-        el.textContent = letter;
-      }
+      if (photo) el.innerHTML = `<img src="${photo}" alt="${name}" onerror="this.parentElement.textContent='${letter}'" />`;
+      else el.textContent = letter;
     }
-
     function updateStoreMeta(ville, quartier) {
-      currentVille = ville || "";
-      currentQuartier = quartier || "";
+      currentVille = ville || ""; currentQuartier = quartier || "";
       const el = document.getElementById("store-meta");
       if (!el) return;
       if (!ville && !quartier) { el.textContent = ""; return; }
@@ -194,16 +145,13 @@
       else if (ville) el.textContent = `📍 ${ville}`;
       else el.textContent = `📍 ${quartier}`;
     }
-
     function updateBio(bio) {
       currentBio = bio || "";
       const el = document.getElementById("store-bio");
       if (!el) return;
       if (!bio) { el.style.display = "none"; return; }
-      el.style.display = "block";
-      el.textContent = bio;
+      el.style.display = "block"; el.textContent = bio;
     }
-
     function updatePayments(paiementText) {
       currentPaiement = paiementText || "";
       const wrap = document.getElementById("payment-wrap");
@@ -222,63 +170,36 @@
       const cartPay = document.getElementById("cart-payments");
       if (cartPay) cartPay.textContent = "Paiements acceptés : " + list.join(" • ");
     }
-
     async function initStore() {
-      const params = new URLSearchParams(window.location.search);
       const slug = getSlugFromUrl();
       const catalogEl = document.getElementById("catalog");
-
-      // CAS 1 : On vient de créer depuis index.html
-      if (params.get("store")) {
-        const name = params.get("store");
-        const whatsapp = params.get("wa") || "";
-        const photo = params.get("photo") || "";
-        const bio = params.get("bio") || "";
-        const ville = params.get("ville") || "";
-        const quartier = params.get("quartier") || "";
-        const paiement = params.get("paiement") || "";
-        const productsText = params.get("products") || "";
-        const priceParam = params.get("price") || "0";
-        const priceValue = Number(priceParam) || 0;
-        document.title = `${name} — Djassa24`;
-        document.getElementById("store-name").textContent = name;
-        updateSellerAvatar(photo, name);
-        updateStoreMeta(ville, quartier);
-        updateBio(bio);
-        updatePayments(paiement);
-        vendeurData = { nom_boutique: name, whatsapp: whatsapp.replace(/[^\d]/g, ''), photo: photo, bio: bio, ville: ville, quartier: quartier, paiement: paiement };
-        allProducts = [{
-          id: 'demo-1',
-          nom: productsText || 'Produits de la boutique',
-          marque: name,
-          description: 'Boutique en cours de création - Contactez sur WhatsApp pour commander',
-          prix: priceValue,
-          image_url: 'https://via.placeholder.com/400x300?text=Djassa24'
-        }];
-        populateBrands(allProducts);
-        renderProducts(allProducts);
-        return;
-      }
-
       if (!slug) {
         document.getElementById("store-name").textContent = "Boutique introuvable";
         catalogEl.innerHTML = "<p>Indiquez un lien de boutique valide, par exemple <code>djassa24.com/nom-boutique</code>.</p>";
         return;
       }
-
-      // CAS 2 : Vraie boutique dans Supabase
-      const { data: vendeur, error } = await db
-        .from("vendeurs")
-        .select("*")
-        .eq("slug", slug)
-        .single();
-
-      if (error || !vendeur) {
+      // CORRIGE : on cherche d'abord par lien_boutique, puis par slug (les 2 sont pareils dans dashboard.html)
+      let vendeur = null;
+      const res1 = await db.from("vendeurs").select("*").eq("lien_boutique", slug).maybeSingle();
+      if (res1.data) vendeur = res1.data;
+      else {
+        const res2 = await db.from("vendeurs").select("*").eq("slug", slug).maybeSingle();
+        if (res2.data) vendeur = res2.data;
+      }
+      if (!vendeur) {
         document.getElementById("store-name").textContent = "Boutique introuvable";
         catalogEl.innerHTML = "<p>Aucune boutique active trouvée pour ce lien.</p>";
         return;
       }
-
+      // CORRIGE : si essai fini et pas payé, boutique en pause (meme regle que dashboard.html)
+      if (vendeur.subscription_status !== 'active' && vendeur.trial_ends_at) {
+        const fin = new Date(vendeur.trial_ends_at);
+        if (new Date() > fin) {
+          document.getElementById("store-name").textContent = vendeur.nom_boutique;
+          catalogEl.innerHTML = "<div style='background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px;text-align:center;'><h3>Cette boutique est en pause</h3><p style='color:#94a3b8;'>La vendeuse doit renouveler son abonnement Djassa24 (5000F / mois) pour réactiver sa boutique.</p></div>";
+          return;
+        }
+      }
       vendeurData = vendeur;
       document.title = `${vendeur.nom_boutique} — Djassa24`;
       document.getElementById("store-name").textContent = vendeur.nom_boutique;
@@ -291,32 +212,19 @@
       updateBio(bioSupabase);
       const paiementSupabase = vendeur.paiement || vendeur.moyens_paiement || vendeur.paiements || "";
       updatePayments(paiementSupabase);
-
-      const { data: produits } = await db
-        .from("produits")
-        .select("*")
-        .eq("vendeur_id", vendeur.id)
-        .eq("disponible", true)
-        .order("created_at", { ascending: false });
-
+      const { data: produits } = await db.from("produits").select("*").eq("vendeur_id", vendeur.id).eq("disponible", true).order("created_at", { ascending: false });
       allProducts = produits || [];
       populateBrands(allProducts);
       renderProducts(allProducts);
     }
-
     function populateBrands(products) {
       const select = document.getElementById("brand-filter");
       const brands = [...new Set(products.map(p => p.marque).filter(Boolean))];
-      select.innerHTML = `<option value="">Toutes les marques</option>` +
-        brands.map(b => `<option value="${b}">${b}</option>`).join("");
+      select.innerHTML = `<option value="">Toutes les marques</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
     }
-
     function renderProducts(list) {
       const catalogEl = document.getElementById("catalog");
-      if (!list.length) {
-        catalogEl.innerHTML = "<p style='color:var(--muted)'>Aucun produit trouvé.</p>";
-        return;
-      }
+      if (!list.length) { catalogEl.innerHTML = "<p style='color:var(--muted)'>Aucun produit trouvé.</p>"; return; }
       catalogEl.innerHTML = list.map(p => `
         <div class="card">
           <img src="${p.image_url || 'https://via.placeholder.com/400x300?text=Djassa24'}" alt="${p.nom}" />
@@ -334,24 +242,18 @@
         </div>
       `).join("");
     }
-
     function applyFilters() {
       const q = document.getElementById("search-input").value.toLowerCase().trim();
       const brand = document.getElementById("brand-filter").value;
       const filtered = allProducts.filter(p => {
         const matchBrand = !brand || p.marque === brand;
-        const matchText = !q ||
-          (p.nom && p.nom.toLowerCase().includes(q)) ||
-          (p.marque && p.marque.toLowerCase().includes(q)) ||
-          (p.description && p.description.toLowerCase().includes(q));
+        const matchText = !q || (p.nom && p.nom.toLowerCase().includes(q)) || (p.marque && p.marque.toLowerCase().includes(q)) || (p.description && p.description.toLowerCase().includes(q));
         return matchBrand && matchText;
       });
       renderProducts(filtered);
     }
-
     document.getElementById("search-input").addEventListener("input", applyFilters);
     document.getElementById("brand-filter").addEventListener("change", applyFilters);
-
     window.addToCart = (id) => {
       const prod = allProducts.find(p => p.id === id);
       if (!prod) return;
@@ -360,34 +262,24 @@
       else cart.push({ ...prod, qty: 1 });
       updateCartUI();
     };
-
     window.changeQty = (id, delta) => {
       const idx = cart.findIndex(item => item.id === id);
       if (idx === -1) return;
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      updateCartUI();
-      renderCartModal();
+      updateCartUI(); renderCartModal();
     };
-
     function updateCartUI() {
       const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
       const totalPrice = cart.reduce((acc, i) => acc + i.prix * i.qty, 0);
       document.getElementById("cart-summary").textContent = `Panier : ${totalQty} article(s) (${formatFCFA(totalPrice)})`;
     }
-
     function renderCartModal() {
       const box = document.getElementById("cart-items");
-      if (!cart.length) {
-        box.innerHTML = "<p style='color:var(--muted)'>Votre panier est vide.</p>";
-        return;
-      }
+      if (!cart.length) { box.innerHTML = "<p style='color:var(--muted)'>Votre panier est vide.</p>"; return; }
       box.innerHTML = cart.map(item => `
         <div class="cart-item">
-          <div>
-            <strong>${item.nom}</strong><br/>
-            <span style="font-size:0.85rem; color:var(--accent);">${formatFCFA(item.prix)} × ${item.qty}</span>
-          </div>
+          <div><strong>${item.nom}</strong><br/><span style="font-size:0.85rem; color:var(--accent);">${formatFCFA(item.prix)} × ${item.qty}</span></div>
           <div style="display:flex; gap:6px;">
             <button type="button" style="padding:4px 10px;" onclick="changeQty('${item.id}', -1)">-</button>
             <button type="button" style="padding:4px 10px;" onclick="changeQty('${item.id}', 1)">+</button>
@@ -395,63 +287,26 @@
         </div>
       `).join("");
     }
-
-    document.getElementById("open-cart-btn").addEventListener("click", () => {
-      renderCartModal();
-      document.getElementById("cart-modal").classList.add("open");
-    });
-    document.getElementById("close-cart-btn").addEventListener("click", () => {
-      document.getElementById("cart-modal").classList.remove("open");
-    });
-
+    document.getElementById("open-cart-btn").addEventListener("click", () => { renderCartModal(); document.getElementById("cart-modal").classList.add("open"); });
+    document.getElementById("close-cart-btn").addEventListener("click", () => { document.getElementById("cart-modal").classList.remove("open"); });
     document.getElementById("send-wa-btn").addEventListener("click", () => {
-      if (!cart.length) {
-        alert("Ajoutez au moins un produit avant de commander.");
-        return;
-      }
-      if (!vendeurData?.whatsapp) {
-        alert("Numéro WhatsApp du vendeur indisponible.");
-        return;
-      }
+      if (!cart.length) { alert("Ajoutez au moins un produit avant de commander."); return; }
+      if (!vendeurData?.whatsapp) { alert("Numéro WhatsApp du vendeur indisponible."); return; }
       const clientInfo = document.getElementById("client-info").value.trim();
       const total = cart.reduce((acc, i) => acc + i.prix * i.qty, 0);
       const lines = cart.map(i => `• ${i.qty}x ${i.nom}${i.marque ? ` (${i.marque})` : ""} — ${formatFCFA(i.prix * i.qty)}`);
-      const message = [
-        `Bonjour *${vendeurData.nom_boutique}*, je souhaite commander via *Djassa24* :`,
-        "",
-        ...lines,
-        "",
-        `*Total : ${formatFCFA(total)}*`,
-        clientInfo ? `Client / Livraison : ${clientInfo}` : "",
-        currentVille ? `Boutique située à : ${currentVille}${currentQuartier ? ` - ${currentQuartier}` : ""}` : "",
-        currentPaiement ? `Paiement souhaité : ${currentPaiement}` : ""
-      ].filter(Boolean).join("\n");
-
+      const message = [`Bonjour *${vendeurData.nom_boutique}*, je souhaite commander via *Djassa24* :`, "", ...lines, "", `*Total : ${formatFCFA(total)}*`, clientInfo ? `Client / Livraison : ${clientInfo}` : "", currentVille ? `Boutique située à : ${currentVille}${currentQuartier ? ` - ${currentQuartier}` : ""}` : "", currentPaiement ? `Paiement souhaité : ${currentPaiement}` : ""].filter(Boolean).join("\n");
       const url = `https://wa.me/${vendeurData.whatsapp}?text=${encodeURIComponent(message)}`;
       window.open(url, "_blank");
     });
-
-    document.getElementById("open-ai-btn").addEventListener("click", () => {
-      document.getElementById("ai-modal").classList.add("open");
-    });
-    document.getElementById("close-ai-btn").addEventListener("click", () => {
-      document.getElementById("ai-modal").classList.remove("open");
-    });
-
+    document.getElementById("open-ai-btn").addEventListener("click", () => { document.getElementById("ai-modal").classList.add("open"); });
+    document.getElementById("close-ai-btn").addEventListener("click", () => { document.getElementById("ai-modal").classList.remove("open"); });
     function replyAI(question) {
       const q = question.toLowerCase();
-      if (!allProducts.length) {
-        return `Cette boutique n'a pas encore de produits publiés. Vous pouvez contacter directement ${vendeurData?.nom_boutique || "le vendeur"} sur WhatsApp.`;
-      }
-      const matches = allProducts.filter(p =>
-        (p.nom && q.includes(p.nom.toLowerCase())) ||
-        (p.marque && q.includes(p.marque.toLowerCase())) ||
-        p.nom.toLowerCase().split(" ").some(w => w.length > 3 && q.includes(w))
-      );
+      if (!allProducts.length) return `Cette boutique n'a pas encore de produits publiés. Vous pouvez contacter directement ${vendeurData?.nom_boutique || "le vendeur"} sur WhatsApp.`;
+      const matches = allProducts.filter(p => (p.nom && q.includes(p.nom.toLowerCase())) || (p.marque && q.includes(p.marque.toLowerCase())) || p.nom.toLowerCase().split(" ").some(w => w.length > 3 && q.includes(w)));
       if (matches.length) {
-        const listText = matches.slice(0, 4).map(p =>
-          `• **${p.nom}**${p.marque ? ` (${p.marque})` : ""} : **${formatFCFA(p.prix)}**${p.description ? ` — ${p.description}` : ""}`
-        ).join("<br/>");
+        const listText = matches.slice(0, 4).map(p => `• **${p.nom}**${p.marque ? ` (${p.marque})` : ""} : **${formatFCFA(p.prix)}**${p.description ? ` — ${p.description}` : ""}`).join("<br/>");
         return `Voici ce que j'ai trouvé dans **${vendeurData.nom_boutique}** :<br/>${listText}<br/>Ajoutez au panier pour commander directement sur WhatsApp.`;
       }
       if (q.includes("prix") || q.includes("combien") || q.includes("catalogue") || q.includes("liste")) {
@@ -463,7 +318,6 @@
       }
       return `Je n'ai pas trouvé de correspondance exacte pour "${question}". Essayez avec le nom d'un produit, une marque, ou demandez la liste des articles disponibles.`;
     }
-
     document.getElementById("ai-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("ai-input");
@@ -476,7 +330,6 @@
       box.scrollTop = box.scrollHeight;
       input.value = "";
     });
-
     initStore();
   </script>
 </body>
