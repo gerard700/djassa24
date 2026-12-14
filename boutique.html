@@ -48,6 +48,7 @@
     .bubble { padding: 8px 12px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; }
     .bubble.ai { background: #1e293b; align-self: flex-start; border: 1px solid var(--border); }
     .bubble.user { background: var(--accent); color: #fff; align-self: flex-end; }
+    .share-box { background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -63,6 +64,10 @@
       </div>
       <img src="logo.png" alt="Djassa24" style="height:42px; width:auto; background:#fff; border-radius:10px; padding:4px;" />
     </header>
+    <div class="share-box" id="share-box" style="display:none;">
+      <span>🔗 Lien court : <b id="short-link-text"></b></span>
+      <button type="button" id="copy-link-btn" style="padding:6px 12px; font-size:0.82rem;">Copier mon lien</button>
+    </div>
     <div id="store-bio" class="store-bio" style="display:none;"></div>
     <div id="payment-wrap" class="pay-wrap" style="display:none;">
       <span class="pay-label">💳 Paiements acceptés :</span>
@@ -120,9 +125,11 @@
     let currentVille = "";
     let currentQuartier = "";
     let currentBio = "";
+    let currentSlug = "";
     const formatFCFA = (n) => new Intl.NumberFormat("fr-FR").format(Number(n || 0)) + " FCFA";
     function getSlugFromUrl() {
       const params = new URLSearchParams(window.location.search);
+      if (params.get("b")) return params.get("b").toLowerCase().trim();
       if (params.get("v")) return params.get("v").toLowerCase().trim();
       if (params.get("store")) return params.get("store").toLowerCase().trim().replace(/\s+/g, '-');
       const parts = window.location.pathname.split("/").filter(Boolean);
@@ -170,12 +177,21 @@
       const cartPay = document.getElementById("cart-payments");
       if (cartPay) cartPay.textContent = "Paiements acceptés : " + list.join(" • ");
     }
+    function showShortLink(slug) {
+      currentSlug = slug;
+      const box = document.getElementById("share-box");
+      const txt = document.getElementById("short-link-text");
+      if (!box || !txt) return;
+      const shortUrl = window.location.origin + "/?b=" + slug;
+      txt.textContent = shortUrl;
+      box.style.display = "flex";
+    }
     async function initStore() {
       const slug = getSlugFromUrl();
       const catalogEl = document.getElementById("catalog");
       if (!slug) {
         document.getElementById("store-name").textContent = "Boutique introuvable";
-        catalogEl.innerHTML = "<p>Indiquez un lien de boutique valide, par exemple <code>djassa24.com/nom-boutique</code>.</p>";
+        catalogEl.innerHTML = "<p>Indiquez un lien de boutique valide, par exemple <code>djassa24.com/?b=nom-boutique</code>.</p>";
         return;
       }
       let vendeur = null;
@@ -194,13 +210,14 @@
         const fin = new Date(vendeur.trial_ends_at);
         if (new Date() > fin) {
           document.getElementById("store-name").textContent = vendeur.nom_boutique;
-          catalogEl.innerHTML = "<div style='background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px;text-align:center;'><h3>Cette boutique est en pause</h3><p style='color:#94a3b8;'>La vendeuse doit renouveler son abonnement Djassa24 (5000F / mois) pour réactiver sa boutique.</p></div>";
+          catalogEl.innerHTML = "<div style='background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px;text-align:center;'><h3>Cette boutique est en pause</h3><p style='color:#94a3b8;'>Le vendeur doit renouveler son abonnement Djassa24 (5000F / mois) pour réactiver sa boutique.</p></div>";
           return;
         }
       }
       vendeurData = vendeur;
       document.title = `${vendeur.nom_boutique} — Djassa24`;
       document.getElementById("store-name").textContent = vendeur.nom_boutique;
+      showShortLink(slug);
       const photoSupabase = vendeur.photo || vendeur.logo || vendeur.photo_url || vendeur.logo_url || "";
       updateSellerAvatar(photoSupabase, vendeur.nom_boutique);
       const villeSupabase = vendeur.ville || vendeur.city || "";
@@ -252,6 +269,11 @@
     }
     document.getElementById("search-input").addEventListener("input", applyFilters);
     document.getElementById("brand-filter").addEventListener("change", applyFilters);
+    document.getElementById("copy-link-btn")?.addEventListener("click", async () => {
+      const url = window.location.origin + "/?b=" + currentSlug;
+      try { await navigator.clipboard.writeText(url); alert("Lien court copié : " + url); }
+      catch(e) { prompt("Copie ton lien court :", url); }
+    });
     window.addToCart = (id) => {
       const prod = allProducts.find(p => p.id === id);
       if (!prod) return;
@@ -311,8 +333,8 @@
         const preview = allProducts.slice(0, 5).map(p => `• ${p.nom} : ${formatFCFA(p.prix)}`).join("<br/>");
         return `Voici quelques articles disponibles chez **${vendeurData.nom_boutique}** :<br/>${preview}<br/>Dites-moi un produit ou une marque pour plus de détails.`;
       }
-      if (q.includes("livraison") || q.includes("paiement") || q.includes("commander") || q.includes("whatsapp") || q.includes("ville") || q.includes("quartier") || q.includes("ou") || q.includes("vendeuse") || q.includes("boutique") || q.includes("qui")) {
-        return `**${vendeurData.nom_boutique}** — 📍 ${currentVille || "voir avec la vendeuse"}${currentQuartier ? ` - ${currentQuartier}` : ""}. ${currentBio ? currentBio + " " : ""}Paiements acceptés : ${currentPaiement || "à voir avec la vendeuse"}. Pour commander, ajoutez au panier puis cliquez sur **Commander sur WhatsApp**.`;
+      if (q.includes("livraison") || q.includes("paiement") || q.includes("commander") || q.includes("whatsapp") || q.includes("ville") || q.includes("quartier") || q.includes("ou") || q.includes("vendeur") || q.includes("boutique") || q.includes("qui")) {
+        return `**${vendeurData.nom_boutique}** — 📍 ${currentVille || "voir avec le vendeur"}${currentQuartier ? ` - ${currentQuartier}` : ""}. ${currentBio ? currentBio + " " : ""}Paiements acceptés : ${currentPaiement || "à voir avec le vendeur"}. Pour commander, ajoutez au panier puis cliquez sur **Commander sur WhatsApp**.`;
       }
       return `Je n'ai pas trouvé de correspondance exacte pour "${question}". Essayez avec le nom d'un produit, une marque, ou demandez la liste des articles disponibles.`;
     }
