@@ -136,6 +136,12 @@
       if (!parts[0] || parts[0] === 'boutique.html') return "";
       return parts[0].toLowerCase().trim();
     }
+    function cleanUrlToShort(slug) {
+      if (!slug) return;
+      if (window.location.search.includes("b=") || window.location.search.includes("v=") || window.location.search.includes("store=") || window.location.pathname.includes("boutique.html")) {
+        try { window.history.replaceState(null, "", "/" + slug); } catch(e) {}
+      }
+    }
     function updateSellerAvatar(photo, name) {
       const el = document.getElementById("seller-avatar");
       if (!el) return;
@@ -182,7 +188,7 @@
       const box = document.getElementById("share-box");
       const txt = document.getElementById("short-link-text");
       if (!box || !txt) return;
-      const shortUrl = window.location.origin + "/?b=" + slug;
+      const shortUrl = window.location.origin + "/" + slug;
       txt.textContent = shortUrl;
       box.style.display = "flex";
     }
@@ -191,9 +197,10 @@
       const catalogEl = document.getElementById("catalog");
       if (!slug) {
         document.getElementById("store-name").textContent = "Boutique introuvable";
-        catalogEl.innerHTML = "<p>Indiquez un lien de boutique valide, par exemple <code>djassa24.com/?b=nom-boutique</code>.</p>";
+        catalogEl.innerHTML = "<p>Indiquez un lien de boutique valide, par exemple <code>djassa24.com/zerotache-shop</code>.</p>";
         return;
       }
+      cleanUrlToShort(slug);
       let vendeur = null;
       const res1 = await db.from("vendeurs").select("*").eq("lien_boutique", slug).maybeSingle();
       if (res1.data) vendeur = res1.data;
@@ -270,7 +277,7 @@
     document.getElementById("search-input").addEventListener("input", applyFilters);
     document.getElementById("brand-filter").addEventListener("change", applyFilters);
     document.getElementById("copy-link-btn")?.addEventListener("click", async () => {
-      const url = window.location.origin + "/?b=" + currentSlug;
+      const url = window.location.origin + "/" + currentSlug;
       try { await navigator.clipboard.writeText(url); alert("Lien court copié : " + url); }
       catch(e) { prompt("Copie ton lien court :", url); }
     });
