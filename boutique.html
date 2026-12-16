@@ -295,14 +295,37 @@
       else cart.push({ ...prod, qty: 1 });
       updateCartUI();
     };
-    window.discuterProduit = (id) => {
+    // NOUVEAU : Appelle la vraie IA dans api/chat-boutique.js
+    async function appelerVendeurAPI(message) {
+      try {
+        const res = await fetch("/api/chat-boutique", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: message, slug: currentSlug })
+        });
+        const data = await res.json();
+        if (data && data.reponse) return data.reponse;
+        return null;
+      } catch(e) {
+        return null;
+      }
+    }
+    window.discuterProduit = async (id) => {
       const prod = allProducts.find(p => p.id === id);
       if (!prod) return;
       document.getElementById("ai-modal").classList.add("open");
       const box = document.getElementById("chat-box");
       box.innerHTML += `<div class="bubble user">Bonjour, je veux discuter pour : ${prod.nom} - ${formatFCFA(prod.prix)}</div>`;
-      const answer = replyAI(prod.nom);
-      box.innerHTML += `<div class="bubble ai">${answer}<br/><br/>Tu veux commander ce produit ? Dis-moi ton nom et ton quartier pour la livraison.</div>`;
+      box.innerHTML += `<div class="bubble ai" id="typing-msg">Le vendeur écrit...</div>`;
+      box.scrollTop = box.scrollHeight;
+      const reponseAPI = await appelerVendeurAPI(`Bonjour, je veux discuter pour : ${prod.nom}`);
+      document.getElementById("typing-msg")?.remove();
+      if (reponseAPI) {
+        box.innerHTML += `<div class="bubble ai">${reponseAPI}<br/><br/>Tu veux commander ce produit ? Dis-moi ton nom et ton quartier pour la livraison.</div>`;
+      } else {
+        const answer = replyAI(prod.nom);
+        box.innerHTML += `<div class="bubble ai">${answer}<br/><br/>Tu veux commander ce produit ? Dis-moi ton nom et ton quartier pour la livraison.</div>`;
+      }
       box.scrollTop = box.scrollHeight;
     };
     window.changeQty = (id, delta) => {
@@ -366,17 +389,25 @@
       }
       return `Je n'ai pas trouvé de correspondance exacte pour "${question}". Essayez avec le nom d'un produit, une marque, ou demandez la liste des articles disponibles.`;
     }
-    document.getElementById("ai-form").addEventListener("submit", (e) => {
+    document.getElementById("ai-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("ai-input");
       const text = input.value.trim();
       if (!text) return;
       const box = document.getElementById("chat-box");
       box.innerHTML += `<div class="bubble user">${text}</div>`;
-      const answer = replyAI(text);
-      box.innerHTML += `<div class="bubble ai">${answer}</div>`;
+      box.innerHTML += `<div class="bubble ai" id="typing-msg">Le vendeur écrit...</div>`;
       box.scrollTop = box.scrollHeight;
       input.value = "";
+      const reponseAPI = await appelerVendeurAPI(text);
+      document.getElementById("typing-msg")?.remove();
+      if (reponseAPI) {
+        box.innerHTML += `<div class="bubble ai">${reponseAPI}</div>`;
+      } else {
+        const answer = replyAI(text);
+        box.innerHTML += `<div class="bubble ai">${answer}</div>`;
+      }
+      box.scrollTop = box.scrollHeight;
     });
     initStore();
   </script>
