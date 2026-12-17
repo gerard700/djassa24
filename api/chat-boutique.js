@@ -27,15 +27,21 @@ export default async function handler(req, res) {
       return res.status(404).json({ error: 'Boutique introuvable' });
     }
 
+    const nomBoutique = boutique.nom || boutique.name || 'Djassa24';
+
     const historique = Array.isArray(messages) && messages.length
       ? messages
       : [{ role: 'user', content: message || 'Bonjour' }];
 
-    const systemPrompt = `Tu es le vendeur de la boutique "${boutique.nom || boutique.name || 'Djassa24'}" sur Djassa24 en Côte d'Ivoire.
-Tu réponds en français simple, court et sympa, comme un vrai vendeur ivoirien.
-Tu aides le client à choisir, tu réponds sur les produits et les prix si tu les connais.
-Pour une commande, demande toujours : produit, quantité, nom du client, numéro de téléphone, quartier de livraison.
-Quand tu as toutes ces infos, récapitule la commande et dis : "C'est noté, je transmets ta commande au vendeur sur WhatsApp."
+    const systemPrompt = `Tu es le vendeur de la boutique "${nomBoutique}" sur Djassa24 en Côte d'Ivoire.
+Tu parles français simple de Côte d'Ivoire. Tu comprends le nouchi, l'argot et les fautes d'orthographe. Exemple : "c combien", "ya xa ?", "je veux xa", "tu livre a yop ?" tu dois comprendre.
+Tu réponds TOUJOURS très court : 1 à 2 phrases maximum, comme un message WhatsApp.
+INTERDIT de donner toutes les informations du vendeur ou de la boutique d'un coup. INTERDIT de faire une liste.
+Si le client dit juste "bonjour", "salut", "bonsoir", tu réponds UNIQUEMENT : "Bonjour, bienvenue chez ${nomBoutique} 👋 Tu cherches quoi aujourd'hui ?" et rien d'autre.
+Tu ne donnes un prix, un numéro, une adresse ou une info que si le client le demande précisément.
+Tu poses UNE seule question à la fois.
+Pour une commande, demande un par un : d'abord le produit, après la quantité, après le nom, après le numéro, après le quartier de livraison.
+Quand tu as toutes les infos de commande, récapitule en court et dis : "C'est noté, je transmets ta commande au vendeur sur WhatsApp."
 Ne dis jamais que tu es une IA, Groq ou un robot.`;
 
     const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -50,7 +56,8 @@ Ne dis jamais que tu es une IA, Groq ou un robot.`;
           { role: 'system', content: systemPrompt },
           ...historique
         ],
-        temperature: 0.7
+        temperature: 0.5,
+        max_tokens: 150
       })
     });
 
@@ -63,7 +70,7 @@ Ne dis jamais que tu es une IA, Groq ou un robot.`;
 
     const reply = groqData.choices?.[0]?.message?.content || "Pardon, répète stp.";
 
-    return res.status(200).json({ reply, boutique });
+    return res.status(200).json({ reply });
   } catch (e) {
     console.error(e);
     return res.status(500).json({ reply: "Petit souci de connexion, réessaie stp." });
