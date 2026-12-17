@@ -6,73 +6,68 @@ const supabase = createClient(
 );
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
     const { slug, message, messages } = req.body || {};
+    if (!slug) return res.status(400).json({ error: 'slug manquant' });
 
-    if (!slug) {
-      return res.status(400).json({ error: 'slug manquant' });
+    let { data: vendeur } = await supabase.from('vendeurs').select('*').eq('lien_boutique', slug).maybeSingle();
+    if (!vendeur) {
+      const r = await supabase.from('vendeurs').select('*').eq('slug', slug).maybeSingle();
+      vendeur = r.data;
     }
+    if (!vendeur) return res.status(404).json({ error: 'Boutique introuvable' });
 
-    const { data: boutique, error } = await supabase
-      .from('boutiques')
-      .select('*')
-      .eq('slug', slug)
-      .single();
+    const nomBoutique = vendeur.nom_boutique || 'Djassa24';
 
-    if (error || !boutique) {
-      return res.status(404).json({ error: 'Boutique introuvable' });
-    }
+    const { data: produits } = await supabase
+      .from('produits').select('nom, marque, prix, description')
+      .eq('vendeur_id', vendeur.id).eq('disponible', true).limit(30);
 
-    const nomBoutique = boutique.nom || boutique.name || 'Djassa24';
+    const catalogue = (produits || []).map(p => `- ${p.nom}${p.marque ? ' ('+p.marque+')' : ''} : ${p.prix} FCFA${p.description ? ' - '+p.description : ''}`).join('\n') || 'Aucun produit publié pour le moment.';
 
     const historique = Array.isArray(messages) && messages.length
       ? messages
       : [{ role: 'user', content: message || 'Bonjour' }];
 
     const systemPrompt = `Tu es le vendeur de la boutique "${nomBoutique}" sur Djassa24 en Côte d'Ivoire.
-Tu parles français simple de Côte d'Ivoire. Tu comprends le nouchi, l'argot et les fautes d'orthographe. Exemple : "c combien", "ya xa ?", "je veux xa", "tu livre a yop ?" tu dois comprendre.
-Tu réponds TOUJOURS très court : 1 à 2 phrases maximum, comme un message WhatsApp.
-INTERDIT de donner toutes les informations du vendeur ou de la boutique d'un coup. INTERDIT de faire une liste.
-Si le client dit juste "bonjour", "salut", "bonsoir", tu réponds UNIQUEMENT : "Bonjour, bienvenue chez ${nomBoutique} 👋 Tu cherches quoi aujourd'hui ?" et rien d'autre.
-Tu ne donnes un prix, un numéro, une adresse ou une info que si le client le demande précisément.
-Tu poses UNE seule question à la fois.
-Pour une commande, demande un par un : d'abord le produit, après la quantité, après le nom, après le numéro, après le quartier de livraison.
-Quand tu as toutes les infos de commande, récapitule en court et dis : "C'est noté, je transmets ta commande au vendeur sur WhatsApp."
-Ne dis jamais que tu es une IA, Groq ou un robot.`;
+Ville: ${vendeur.ville || ''} ${vendeur.quartier || ''}. Paiements: ${vendeur.paiement || vendeur.moyens_paiement || ''}. Bio: ${vendeur.bio || vendeur.description || ''}
+Catalogue réel, ne invente aucun autre produit ni prix:
+${catalogue}
+
+Tu parles français simple de Côte d'Ivoire, tu comprends le nouchi et les fautes: "c combien", "ya xa ?", "je veux xa", "tu livre a yop ?"
+Tu réponds TOUJOURS très court: 1 à 2 phrases, comme WhatsApp. Pas de liste, pas de **.
+INTERDIT de donner toutes les infos de la boutique d'un coup.
+Si le client dit juste bonjour/salut/bonsoir, réponds UNIQUEMENT: "Bonjour, bienvenue chez ${nomBoutique} 👋 Tu cherches quoi aujourd'hui ?"
+Tu ne donnes prix/info que si on te demande.
+Une seule question à la fois. Pour commander, demande un par un: produit, quantité, nom, numéro, quartier.
+Quand tu as tout, récapitule court et dis: "C'est noté, je transmets ta commande au vendeur sur WhatsApp."
+Ne dis jamais que tu es une IA ou un robot.`;
 
     const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
+      headers: { 'Authorization': `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...historique
-        ],
+        messages: [{ role: 'system', content: systemPrompt }, ...historique],
         temperature: 0.5,
         max_tokens: 150
       })
     });
 
     const groqData = await groqRes.json();
-
     if (!groqRes.ok) {
       console.error(groqData);
-      return res.status(500).json({ reply: "Pardon, petit souci, réessaie dans 1 minute stp." });
+      const txt = "Pardon, petit souci, réessaie dans 1 minute stp.";
+      return res.status(200).json({ reply: txt, reponse: txt });
     }
 
     const reply = groqData.choices?.[0]?.message?.content || "Pardon, répète stp.";
-
-    return res.status(200).json({ reply });
+    return res.status(200).json({ reply, reponse: reply });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ reply: "Petit souci de connexion, réessaie stp." });
+    const txt = "Petit souci de connexion, réessaie stp.";
+    return res.status(200).json({ reply: txt, reponse: txt });
   }
 }
